@@ -1,4 +1,4 @@
-﻿import json
+import json
 import os
 import sqlite3
 from flask import Flask, jsonify, render_template, request, session, redirect, url_for
@@ -42,7 +42,6 @@ def init_db():
         "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)"
     )
 
-    # পুরোনো ডাটাবেজে কলাম যোগ
     for col_sql in [
         "ALTER TABLE orders ADD COLUMN payment_method TEXT DEFAULT 'Cash on Delivery'",
         "ALTER TABLE orders ADD COLUMN status TEXT DEFAULT 'Received'",
@@ -193,7 +192,6 @@ def checkout():
                     (item.get("qty", 0), item.get("id")),
                 )
 
-            # অর্ডার ইনসার্ট করে tracking_number জেনারেট
             cur = conn.execute(
                 "INSERT INTO orders (customer_name, phone, address, total, items, payment_method, status) VALUES (?, ?, ?, ?, ?, ?, ?)",
                 (
@@ -230,15 +228,17 @@ def track_order():
     order = None
     not_found = False
     query = ""
+    phone_query = ""
 
     if request.method == "POST":
         query = (request.form.get("tracking") or "").strip()
-        if query:
+        phone_query = (request.form.get("phone") or "").strip()
+
+        if query and phone_query:
             conn = get_db()
-            # ট্র্যাকিং নাম্বার অথবা অর্ডার আইডি—দুটো দিয়েই খোঁজা যাবে
             row = conn.execute(
-                "SELECT * FROM orders WHERE tracking_number=? OR id=?",
-                (query, query if query.isdigit() else -1),
+                "SELECT * FROM orders WHERE (tracking_number=? OR id=?) AND phone=?",
+                (query, query if query.isdigit() else -1, phone_query),
             ).fetchone()
             conn.close()
             if row:
@@ -249,8 +249,10 @@ def track_order():
                     order["order_items"] = []
             else:
                 not_found = True
+        else:
+            not_found = True
 
-    return render_template("track_order.html", order=order, not_found=not_found, query=query)
+    return render_template("track_order.html", order=order, not_found=not_found, query=query, phone_query=phone_query)
 
 
 @app.route("/admin/login", methods=["GET", "POST"])
