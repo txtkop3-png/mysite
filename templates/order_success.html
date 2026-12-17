@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Success — ShoppingBD</title>
+  <style>
+    :root{--bg:#f6f7f9;--sand:#ffffff;--ink:#1f242d;--muted:#667085;--accent:#198754;--accent-h:#157347;--dark:#1f242d;--white:#fff;--line:#e4e7ec}
+    *{margin:0;padding:0;box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+    a{text-decoration:none;color:inherit}
+
+    header{background:var(--dark);color:var(--white);position:sticky;top:0;z-index:100}
+    .header-inner{max-width:1240px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+    .logo{display:inline-flex;align-items:center;gap:8px;font-size:1.45rem;font-weight:800;letter-spacing:-0.02em}
+    .logo-mark{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;background:var(--accent);color:var(--white)}
+    .logo-bd{color:#90e0b8}
+    nav.menu{display:flex;gap:16px;flex-wrap:wrap}
+    nav.menu a{font-size:.9rem;font-weight:600;color:rgba(255,255,255,.88)}
+    nav.menu a:hover{color:#90e0b8}
+    .search-box{flex:1;min-width:200px;margin:0 16px 0 24px;display:flex;align-items:center;background:var(--white);border-radius:10px;padding:3px 5px 3px 12px}
+    .search-box input{flex:1;min-width:0;border:none;outline:none;padding:6px 8px;width:100%;color:var(--ink)}
+    .search-box button{background:var(--accent);border:none;padding:7px 14px;color:var(--white);border-radius:7px;font-weight:700;cursor:pointer}
+    .search-box button:hover{background:var(--accent-h)}
+    .cart-btn{flex-shrink:0;background:var(--white);color:var(--ink);padding:8px 16px;border-radius:9px;border:none;font-weight:700;cursor:pointer}
+
+    .container{max-width:720px;margin:40px auto;padding:0 24px;text-align:center}
+    .success-icon{font-size:5rem;margin-bottom:10px}
+    .success-title{font-size:1.8rem;font-weight:800;color:var(--accent);margin-bottom:12px}
+    .container p{color:var(--muted);margin-bottom:8px;font-size:1rem}
+    .primary-btn{display:inline-block;margin-top:24px;background:var(--accent);color:var(--white);padding:12px 28px;border-radius:10px;font-weight:800;font-size:.95rem;transition:.2s}
+    .primary-btn:hover{background:var(--accent-h)}
+
+    footer{background:var(--dark);color:var(--white);padding:34px 24px 18px;margin-top:32px}
+    .f-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:22px;max-width:1200px;margin:0 auto}
+    .f-col h3{font-size:1rem;margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid rgba(255,255,255,.15);color:#90e0b8}
+    .f-col a,.f-col p{font-size:.88rem;display:block;margin-bottom:6px;color:rgba(255,255,255,.82)}
+    .f-bottom{text-align:center;margin-top:22px;padding-top:12px;border-top:1px solid rgba(255,255,255,.14);font-size:.82rem;color:rgba(255,255,255,.65)}
+
+    @media (max-width:768px){
+      .header-inner{padding:10px 12px;gap:8px;display:flex;flex-wrap:wrap;align-items:center}
+      .logo{font-size:1.2rem;gap:6px;order:1;margin-right:auto}
+      .logo-mark{width:28px;height:28px}
+      nav.menu{order:2;gap:10px}
+      nav.menu a{font-size:.8rem}
+      .cart-btn{order:2;padding:6px 12px;font-size:.78rem;border-radius:8px;margin-left:0}
+      .search-box{order:3;width:100%;margin:4px 0 0 0;flex:none;box-sizing:border-box}
+      .search-box input{width:100%;padding:5px}
+      .container{padding:0 12px}
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <a href="/" class="logo" aria-label="ShoppingBD Home">
+      <span class="logo-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <path d="M6 7h12l-1 12H7L6 7Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M9.5 7V5.5a2.5 2.5 0 0 1 5 0V7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="logo-text">Shopping<span class="logo-bd">BD</span></span>
+    </a>
+    <nav class="menu">
+      <a href="/">Home</a>
+      <a href="/#categories">Categories</a>
+      <a href="/track">Track Order</a>
+    </nav>
+    <div class="search-box">
+      <input type="text" id="q" placeholder="Search products..." onkeydown="if(event.key==='Enter'){goSearch()}">
+      <button type="button" onclick="goSearch()">Search</button>
+    </div>
+    <button type="button" class="cart-btn" onclick="location.href='/cart'">Cart (<span id="cartCount">0</span>)</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="success-icon">🎉</div>
+  <h1 class="success-title">Order Placed Successfully!</h1>
+  <p>Thank you for shopping with ShoppingBD.</p>
+  <p>We'll contact you shortly on your phone to confirm delivery.</p>
+  <p style="margin-top:10px;font-weight:700;color:#198754;">Tracking Number: <span id="tn"></span></p>
+  <a href="/" class="primary-btn">← Back to Home</a>
+</div>
+
+<footer>
+  <div class="f-grid">
+    <div class="f-col" id="about"><h3>About Us</h3><p>ShoppingBD is an online store offering everyday electronics, fashion, home, and beauty items at fair prices.</p></div>
+    <div class="f-col" id="contact"><h3>Contact Us</h3><a href="tel:+8801700000000">Phone: +880 1700-000000</a><a href="mailto:support@shopbd.com">Email: support@shopbd.com</a><p>Location: Dhaka, Bangladesh</p></div>
+    <div class="f-col" id="privacy"><h3>Privacy Policy</h3><p>We only collect your name, phone number, and delivery address to process and deliver your orders safely.</p></div>
+    <div class="f-col" id="refund"><h3>Refund Policy</h3><p>Damaged, defective, or wrong items can be reported within 3 days of delivery for replacement or refund.</p></div>
+  </div>
+  <div class="f-bottom">© 2026 ShoppingBD. All rights reserved.</div>
+</footer>
+
+<script>
+function goSearch() {
+  var q = (document.getElementById("q").value || "").trim();
+  if (!q) return;
+  location.href = "/?q=" + encodeURIComponent(q);
+}
+
+(function(){
+  var p = new URLSearchParams(window.location.search).get("tn");
+  if(p) document.getElementById("tn").textContent = p;
+})();
+
+function updateCount(){
+  try {
+    var cart = JSON.parse(localStorage.getItem("cart") || "[]");
+    var total = cart.reduce((s,i)=>s+(i.qty||0), 0);
+    var el = document.getElementById("cartCount");
+    if(el) el.textContent = total;
+  } catch(e) {}
+}
+updateCount();
+</script>
+</body>
+</html>

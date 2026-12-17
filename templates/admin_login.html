@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Login — ShoppingBD</title>
+  <style>
+    :root{--bg:#f6f7f9;--sand:#ffffff;--ink:#1f242d;--muted:#667085;--accent:#198754;--accent-h:#157347;--dark:#1f242d;--white:#fff;--line:#e4e7ec}
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;display:flex;align-items:center;justify-content:center;min-height:100vh}
+    .login-box{
+      background:var(--white);border:1px solid var(--line);border-radius:16px;
+      padding:34px 28px;width:100%;max-width:380px;text-align:center;
+      box-shadow:0 10px 26px rgba(16,24,40,.08);
+    }
+    .login-box h1{font-size:1.4rem;font-weight:800;margin-bottom:6px}
+    .login-box p{font-size:.88rem;color:var(--muted);margin-bottom:20px}
+    .login-box input[type="password"]{
+      width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:9px;
+      font-size:.95rem;outline:none;margin-bottom:14px;
+    }
+    .login-box input[type="password"]:focus{border-color:var(--accent)}
+    .login-box button{
+      width:100%;background:var(--accent);color:#fff;border:none;
+      padding:11px;border-radius:9px;font-weight:700;font-size:.95rem;cursor:pointer;
+    }
+    .login-box button:hover{background:var(--accent-h)}
+    .error{color:#b42318;background:#fee4e2;border:1px solid #fecdca;border-radius:8px;padding:8px;font-size:.85rem;margin-bottom:12px}
+  </style>
+</head>
+<body>
+  <div class="login-box">
+    <h1>🔐 Admin Login</h1>
+    <p>Enter password to view orders.</p>
+    {% if error %}<div class="error">{{ error }}</div>{% endif %}
+    <form method="POST">
+      <input type="password" name="password" placeholder="Password" required autofocus>
+      <button type="submit">Login</button>
+    </form>
+  </div>
+</body>
+</html>

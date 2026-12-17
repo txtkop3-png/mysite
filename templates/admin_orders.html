@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Orders | ShoppingBD</title>
+  <style>
+    :root{--bg:#f6f7f9;--sand:#ffffff;--ink:#1f242d;--muted:#667085;--accent:#198754;--accent-h:#157347;--dark:#1f242d;--white:#fff;--line:#e4e7ec}
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+    a{text-decoration:none;color:inherit}
+    header{background:var(--dark);color:var(--white);padding:14px 24px}
+    .header-inner{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+    .logo{display:inline-flex;align-items:center;gap:8px;font-size:1.45rem;font-weight:800}
+    .logo-mark{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;background:var(--accent);color:var(--white)}
+    .logo-bd{color:#90e0b8}
+    nav.menu{display:flex;gap:16px;flex-wrap:wrap;margin-left:auto}
+    nav.menu a{font-size:.9rem;font-weight:600;color:rgba(255,255,255,.88)}
+    nav.menu a:hover{color:#90e0b8}
+
+    .wrap{max-width:1240px;margin:28px auto;padding:0 24px}
+    .title{font-size:1.6rem;font-weight:800;margin-bottom:20px}
+    .order-card{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px;box-shadow:0 2px 8px rgba(16,24,40,.04)}
+    .order-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+    .order-id{font-weight:800;font-size:1.05rem}
+    .order-date{font-size:.82rem;color:var(--muted)}
+
+    .status-badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:.76rem;font-weight:800;text-transform:uppercase;letter-spacing:.4px}
+    .st-received{background:#e8f0fe;color:#1a56db}
+    .st-processing{background:#fef3c7;color:#b45309}
+    .st-shipped{background:#e0f2fe;color:#0369a1}
+    .st-delivered{background:#d1fae5;color:#047857}
+    .st-cancelled{background:#fee4e2;color:#b42318}
+
+    .order-customer{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-bottom:12px;font-size:.92rem}
+    .order-customer strong{color:var(--muted);font-weight:600;display:block;font-size:.75rem;text-transform:uppercase}
+    .order-items{background:#f6f7f9;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+    .order-item{display:flex;justify-content:space-between;font-size:.9rem;padding:4px 0;border-bottom:1px dashed var(--line)}
+    .order-item:last-child{border-bottom:none}
+    .order-total{text-align:right;font-weight:800;font-size:1.1rem;color:var(--accent);margin-bottom:12px}
+
+    .status-form{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--line)}
+    .status-form label{font-size:.82rem;font-weight:700;color:var(--muted)}
+    .status-form select{padding:7px 10px;border:1px solid var(--line);border-radius:8px;font-weight:700;background:#fafbfc;cursor:pointer;outline:none}
+    .status-form button{padding:7px 14px;border:none;border-radius:8px;background:var(--accent);color:#fff;font-weight:700;cursor:pointer}
+    .status-form button:hover{background:var(--accent-h)}
+
+    .empty{text-align:center;padding:60px 20px;color:var(--muted)}
+  </style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <a href="/" class="logo">
+      <span class="logo-mark">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <path d="M6 7h12l-1 12H7L6 7Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M9.5 7V5.5a2.5 2.5 0 0 1 5 0V7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="logo-text">Shopping<span class="logo-bd">BD</span></span>
+    </a>
+    <nav class="menu">
+      <a href="/">Home</a>
+      <a href="/admin/orders">Orders</a>
+      <a href="/admin/logout">Logout</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <h1 class="title">📦 All Orders</h1>
+
+  {% if orders and orders|length > 0 %}
+    {% for o in orders %}
+    {% set st = (o.status or 'Received')|lower %}
+    <div class="order-card">
+      <div class="order-head">
+        <span class="order-id">Order #{{ o.id }}</span>
+        <span class="status-badge
+          {% if st == 'received' %}st-received
+          {% elif st == 'processing' %}st-processing
+          {% elif st == 'shipped' %}st-shipped
+          {% elif st == 'delivered' %}st-delivered
+          {% elif st == 'cancelled' %}st-cancelled
+          {% endif %}">
+          {{ o.status or 'Received' }}
+        </span>
+        <span class="order-date">{{ o.created_at }}</span>
+      </div>
+
+      <div class="order-customer">
+        <div><strong>Customer</strong>{{ o.customer_name }}</div>
+        <div><strong>Phone</strong>{{ o.phone }}</div>
+        <div><strong>Address</strong>{{ o.address }}</div>
+        <div><strong>Payment</strong>{{ o.payment_method or 'Cash on Delivery' }}</div>
+        <div><strong>Tracking</strong>{{ o.tracking_number or 'N/A' }}</div>
+      </div>
+
+      <div class="order-items">
+        {% for it in o.order_items %}
+        <div class="order-item">
+          <span>{{ it.name }} × {{ it.qty }}</span>
+          <span>৳{{ it.price * it.qty }}</span>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="order-total">Total: ৳{{ o.total }}</div>
+
+      <form class="status-form" method="POST" action="/admin/update-status">
+        <input type="hidden" name="order_id" value="{{ o.id }}">
+        <label>Update Status:</label>
+        <select name="status">
+          <option value="Received" {% if (o.status or 'Received') == 'Received' %}selected{% endif %}>Received</option>
+          <option value="Processing" {% if o.status == 'Processing' %}selected{% endif %}>Processing</option>
+          <option value="Shipped" {% if o.status == 'Shipped' %}selected{% endif %}>Shipped</option>
+          <option value="Delivered" {% if o.status == 'Delivered' %}selected{% endif %}>Delivered</option>
+          <option value="Cancelled" {% if o.status == 'Cancelled' %}selected{% endif %}>Cancelled</option>
+        </select>
+        <button type="submit">Update</button>
+      </form>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty">
+      <p>No orders yet.</p>
+    </div>
+  {% endif %}
+</div>
+
+</body>
+</html>

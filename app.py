@@ -1,0 +1,348 @@
+﻿import json
+import os
+import sqlite3
+from flask import Flask, jsonify, render_template, request, session, redirect, url_for
+
+app = Flask(__name__)
+app.secret_key = "shoppingbd-secret-key-2026"
+DB = "database.db"
+
+ADMIN_PASSWORD = "admin123"
+
+
+def desc(name, cat, l1, l2, l3, l4):
+    return "\n".join([
+        f"Explore {name} under {cat} for reliable everyday use and practical value.",
+        l1,
+        l2,
+        l3,
+        l4,
+        "Carefully selected for consistent quality, clean finish, and daily comfort.",
+        "Lightweight, practical design makes handling, storage, and routines easy.",
+        "Suitable for home, work, study, travel, or gifting as needed.",
+        "Built for steady everyday durability with regular use.",
+        "Available with ShoppingBD nationwide delivery and 3-day replacement/refund support.",
+        f"A dependable addition to your {cat.lower()} collection.",
+    ])
+
+
+def init_db():
+    conn = sqlite3.connect(DB)
+    c = conn.cursor()
+    c.execute(
+        "CREATE TABLE IF NOT EXISTS products ("
+        "id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, price INTEGER, "
+        "category TEXT, icon TEXT, description TEXT, stock INTEGER)"
+    )
+    c.execute(
+        "CREATE TABLE IF NOT EXISTS orders ("
+        "id INTEGER PRIMARY KEY AUTOINCREMENT, customer_name TEXT, phone TEXT, "
+        "address TEXT, total INTEGER, items TEXT, payment_method TEXT, "
+        "status TEXT DEFAULT 'Received', tracking_number TEXT, "
+        "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)"
+    )
+
+    # পুরোনো ডাটাবেজে কলাম যোগ
+    for col_sql in [
+        "ALTER TABLE orders ADD COLUMN payment_method TEXT DEFAULT 'Cash on Delivery'",
+        "ALTER TABLE orders ADD COLUMN status TEXT DEFAULT 'Received'",
+        "ALTER TABLE orders ADD COLUMN tracking_number TEXT",
+    ]:
+        try:
+            c.execute(col_sql)
+        except Exception:
+            pass
+
+    items = [
+        ("Wireless Headphones", 2500, "electronics", "images/products/wireless-headphones.png", desc("Wireless Headphones", "Electronics", "40mm drivers deliver rich bass with clear vocals and crisp treble.", "Up to 20 hours playback per charge with fast USB-C charging.", "Soft memory-foam cushions and adjustable headband for long comfort.", "Built-in controls and mic for easy music and calls."), 15),
+        ("Smart Watch", 3200, "electronics", "images/products/smart-watch.png", desc("Smart Watch", "Electronics", "Bright display keeps time, alerts, and stats easy to read.", "Tracks heart rate, steps, distance, calories, and sleep.", "Instant call, message, and app notifications on your wrist.", "Skin-friendly strap and multi-day battery for daily routines."), 10),
+        ("Bluetooth Speaker", 1500, "electronics", "images/products/bluetooth-speaker.png", desc("Bluetooth Speaker", "Electronics", "Punchy bass and clear mids for rooms, desks, or hangouts.", "Water-resistant body handles splashes and outdoor spots.", "Compact portable build fits backpacks and travel bags easily.", "Quick wireless pairing and top buttons for simple control."), 20),
+        ("Power Bank 20000mAh", 2100, "electronics", "images/products/power-bank-20000mah.png", desc("Power Bank 20000mAh", "Electronics", "High-capacity 20000mAh battery keeps devices charged on the go.", "Multi-port output charges compatible devices conveniently.", "Built-in protection against overcharge, heat, and short circuit.", "LED indicator shows remaining battery power clearly."), 18),
+        ("Mechanical Keyboard", 2800, "electronics", "images/products/mechanical-keyboard.png", desc("Mechanical Keyboard", "Electronics", "Tactile switches give responsive typing for work and coding.", "Sturdy keycaps and solid frame handle daily typing.", "Ergonomic layout helps reduce wrist strain at the desk.", "Plug-and-play connection works smoothly with PCs and laptops."), 14),
+
+        ("Men's T-Shirt", 650, "fashion", "images/products/mens-t-shirt.png", desc("Men's T-Shirt", "Fashion", "100% breathable cotton feels soft and gentle on skin.", "Relaxed yet neat fit for comfortable movement all day.", "Reinforced collar helps neckline keep its shape after washing.", "Easy to pair with jeans, chinos, joggers, or layers."), 50),
+        ("Women's Handbag", 1800, "fashion", "images/products/womens-handbag.png", desc("Women's Handbag", "Fashion", "Smooth faux-leather finish gives a clean everyday look.", "Spacious main compartment fits wallet, phone, and daily items.", "Inner pockets keep small essentials neat and easy to find.", "Sturdy handles and secure closure for daily outings."), 25),
+        ("Sneakers", 2200, "fashion", "images/products/sneakers.png", desc("Sneakers", "Fashion", "Breathable mesh upper keeps feet cool during walks.", "Cushioned midsole softens steps for all-day wear.", "Flexible traction sole supports grip on daily surfaces.", "Padded collar and lace-up fit pair easily with casual wear."), 30),
+        ("Classic Denim Jacket", 2400, "fashion", "images/products/classic-denim-jacket.png", desc("Classic Denim Jacket", "Fashion", "Durable denim fabric adds timeless everyday style.", "Comfortable cut layers easily over tees, shirts, or hoodies.", "Button front and chest pockets add practical utility.", "Great for breezy evenings, campus, and casual wear."), 16),
+        ("Leather Belt", 750, "fashion", "images/products/leather-belt.png", desc("Leather Belt", "Fashion", "Clean strap pairs easily with formal and casual pants.", "Sturdy buckle gives a secure, adjustable waist fit.", "Neat stitching adds strength for regular daily wear.", "A dependable everyday accessory for office or events."), 40),
+
+        ("Table Lamp", 900, "home", "images/products/table-lamp.png", desc("Table Lamp", "Home & Living", "Warm LED light creates a calm mood on desks or tables.", "Glare-free glow helps reduce eye strain while reading.", "Compact base fits desks, shelves, and bedside tables.", "Low-heat LED stays cool and energy-efficient for hours."), 40),
+        ("Coffee Mug Set", 550, "home", "images/products/coffee-mug-set.png", desc("Coffee Mug Set", "Home & Living", "Set of 4 ceramic mugs for morning coffee, tea, or cocoa.", "Quality ceramic retains drink warmth nicely.", "Smooth glazed interior resists stains and cleans easily.", "Comfortable handle and matching look for home or office."), 60),
+        ("Cotton Cushion Cover", 480, "home", "images/products/cotton-cushion-cover.png", desc("Cotton Cushion Cover", "Home & Living", "Soft cotton adds warmth and texture to sofas or beds.", "Neat closure makes inserting and removing cushions simple.", "Fade-resistant fabric keeps rooms looking fresh.", "Easy to wash and care for everyday home comfort."), 45),
+        ("Stainless Water Bottle", 850, "home", "images/products/stainless-water-bottle.png", desc("Stainless Water Bottle", "Home & Living", "Reusable steel bottle for water at home, gym, or work.", "Leak-resistant lid helps prevent spills in bags.", "Odor-resistant interior keeps water tasting clean.", "Slim shape fits cup holders and bag pockets easily."), 38),
+        ("Aroma Diffuser", 1350, "home", "images/products/aroma-diffuser.png", desc("Aroma Diffuser", "Home & Living", "Releases gentle scent mist for bedrooms or study spaces.", "Quiet operation keeps calm rooms peaceful.", "Compact modern look blends with warm home decor.", "Simple setup makes daily relaxation easy."), 24),
+
+        ("Face Cream", 750, "beauty", "images/products/face-cream.png", desc("Face Cream", "Beauty", "Gentle moisturizer hydrates skin for a soft, smooth feel.", "Lightweight formula absorbs fast without heavy greasiness.", "Helps comfort dry skin from sun or air conditioning.", "Fits morning and evening routines under sunscreen or makeup."), 35),
+        ("Perfume Spray", 1200, "beauty", "images/products/perfume-spray.png", desc("Perfume Spray", "Beauty", "Floral-inspired scent opens fresh with a soft trail.", "Fine mist sprays evenly across wrists and neck.", "Balanced fragrance suits work, classes, and outings.", "Sturdy bottle is easy to keep on a table or carry."), 22),
+        ("Gentle Face Wash", 520, "beauty", "images/products/gentle-face-wash.png", desc("Gentle Face Wash", "Beauty", "Cleanses daily dirt and oil without harsh tightness.", "Soft lather rinses clean for a fresh feeling.", "Suitable for everyday morning and night cleansing.", "Convenient bottle fits bathroom shelves or travel bags."), 42),
+        ("Lip Balm Care", 320, "beauty", "images/products/lip-balm-care.png", desc("Lip Balm Care", "Beauty", "Nourishes dry lips to keep them soft and comfortable.", "Smooth, non-sticky texture for quick daily use.", "Helps protect lips against dry air or cool weather.", "Pocket-size tube fits pouches, pockets, or bags."), 55),
+        ("Hair Serum", 950, "beauty", "images/products/hair-serum.png", desc("Hair Serum", "Beauty", "Smooths frizz and adds natural shine to hair.", "Lightweight drops spread easily without weighing hair down.", "Helps make combing and daily styling smoother.", "Great for quick finishing touches after washing."), 28),
+
+        ("Travel Organizer Pouch", 600, "all", "images/products/travel-organizer-pouch.png", desc("Travel Organizer Pouch", "General Essentials", "Keeps cables, chargers, and small items neatly sorted.", "Multiple compartments prevent tangles inside bags.", "Lightweight, durable material for trips and daily use.", "Compact shape packs easily into backpacks or luggage."), 32),
+        ("Desk Cable Clips Set", 350, "all", "images/products/desk-cable-clips-set.png", desc("Desk Cable Clips Set", "General Essentials", "Holds charging cables and wires neatly on desks.", "Keeps cords from sliding off tables or tangling.", "Clean minimal look keeps workspaces tidy.", "Easy to place near study desks or bedside tables."), 50),
+        ("Reusable Shopping Tote", 450, "all", "images/products/reusable-shopping-tote.png", desc("Reusable Shopping Tote", "General Essentials", "Sturdy tote bag for groceries, market, and errands.", "Generous space carries multiple items in one trip.", "Foldable design stores away neatly when unused.", "Comfortable straps make carrying easier."), 48),
+        ("Mini Digital Clock", 780, "all", "images/products/mini-digital-clock.png", desc("Mini Digital Clock", "General Essentials", "Clear digital display shows time quickly on desks.", "Compact size fits tight spaces without clutter.", "Simple buttons make setting time and alarms easy.", "Helpful for study schedules and waking up on time."), 26),
+        ("Everyday Gift Box", 1450, "all", "images/products/everyday-gift-box.png", desc("Everyday Gift Box", "General Essentials", "Neat gift set suited for birthdays and special occasions.", "Clean presentation makes gifting ready with less hassle.", "Useful everyday items inside for practical value.", "A convenient ready-to-give present option."), 20),
+    ]
+
+    c.execute("SELECT COUNT(*) FROM products")
+    if c.fetchone()[0] == 0:
+        c.executemany(
+            "INSERT INTO products (name, price, category, icon, description, stock) VALUES (?, ?, ?, ?, ?, ?)",
+            items,
+        )
+    else:
+        for name, price, category, icon, description, stock in items:
+            cur = c.execute(
+                "UPDATE products SET price=?, category=?, icon=?, description=?, stock=? WHERE name=?",
+                (price, category, icon, description, stock, name),
+            )
+            if cur.rowcount == 0:
+                c.execute(
+                    "INSERT INTO products (name, price, category, icon, description, stock) VALUES (?, ?, ?, ?, ?, ?)",
+                    (name, price, category, icon, description, stock),
+                )
+
+    conn.commit()
+    conn.close()
+
+
+def get_db():
+    conn = sqlite3.connect(DB)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+@app.route("/")
+def home():
+    q = (request.args.get("q") or "").strip().lower()
+    conn = get_db()
+    all_products = [dict(r) for r in conn.execute("SELECT * FROM products").fetchall()]
+    conn.close()
+
+    if q:
+        filtered = [p for p in all_products if q in (p["name"] or "").lower() or q in (p["category"] or "").lower()]
+    else:
+        filtered = all_products
+
+    return render_template("index.html", products=filtered, search_query=q, total_products=len(all_products))
+
+
+@app.route("/product/<int:pid>")
+def product_detail(pid):
+    conn = get_db()
+    row = conn.execute("SELECT * FROM products WHERE id=?", (pid,)).fetchone()
+    if not row:
+        conn.close()
+        return "Product not found", 404
+
+    prod = dict(row)
+    related = [
+        dict(r)
+        for r in conn.execute(
+            "SELECT * FROM products WHERE category=? AND id!=? LIMIT 4",
+            (prod["category"], pid),
+        ).fetchall()
+    ]
+    if len(related) < 4:
+        ids = [pid] + [x["id"] for x in related]
+        ph = ",".join("?" for _ in ids)
+        extra = conn.execute(
+            f"SELECT * FROM products WHERE id NOT IN ({ph}) LIMIT ?",
+            (*ids, 4 - len(related)),
+        ).fetchall()
+        related.extend(dict(r) for r in extra)
+
+    conn.close()
+    return render_template("product.html", p=prod, related=related)
+
+
+@app.route("/cart")
+def cart():
+    return render_template("cart.html")
+
+
+@app.route("/checkout", methods=["GET", "POST"])
+def checkout():
+    if request.method == "POST":
+        data = request.get_json() or {}
+        items_raw = data.get("items", "[]")
+        try:
+            cart_items = json.loads(items_raw)
+        except Exception:
+            return jsonify({"ok": False, "error": "Invalid items"}), 400
+        if not cart_items:
+            return jsonify({"ok": False, "error": "Cart is empty"}), 400
+
+        conn = get_db()
+        try:
+            for item in cart_items:
+                row = conn.execute(
+                    "SELECT name, stock FROM products WHERE id=?", (item.get("id"),)
+                ).fetchone()
+                if not row:
+                    conn.close()
+                    return jsonify({"ok": False, "error": "Product not found"}), 400
+                if row["stock"] < item.get("qty", 0):
+                    conn.close()
+                    return jsonify({"ok": False, "error": f"'{row['name']}' এর স্টক শেষ!"}), 400
+
+            for item in cart_items:
+                conn.execute(
+                    "UPDATE products SET stock = stock - ? WHERE id = ?",
+                    (item.get("qty", 0), item.get("id")),
+                )
+
+            # অর্ডার ইনসার্ট করে tracking_number জেনারেট
+            cur = conn.execute(
+                "INSERT INTO orders (customer_name, phone, address, total, items, payment_method, status) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (
+                    data.get("name"),
+                    data.get("phone"),
+                    data.get("address"),
+                    data.get("total"),
+                    items_raw,
+                    data.get("payment_method", "Cash on Delivery"),
+                    "Received",
+                ),
+            )
+            order_id = cur.lastrowid
+            tracking_number = "SBD-" + str(1000 + order_id)
+            conn.execute("UPDATE orders SET tracking_number=? WHERE id=?", (tracking_number, order_id))
+
+            conn.commit()
+        except Exception as e:
+            conn.rollback()
+            conn.close()
+            return jsonify({"ok": False, "error": str(e)}), 500
+        conn.close()
+        return jsonify({"ok": True, "tracking_number": tracking_number})
+    return render_template("checkout.html")
+
+
+@app.route("/order-success")
+def order_success():
+    return render_template("order_success.html")
+
+
+@app.route("/track", methods=["GET", "POST"])
+def track_order():
+    order = None
+    not_found = False
+    query = ""
+
+    if request.method == "POST":
+        query = (request.form.get("tracking") or "").strip()
+        if query:
+            conn = get_db()
+            # ট্র্যাকিং নাম্বার অথবা অর্ডার আইডি—দুটো দিয়েই খোঁজা যাবে
+            row = conn.execute(
+                "SELECT * FROM orders WHERE tracking_number=? OR id=?",
+                (query, query if query.isdigit() else -1),
+            ).fetchone()
+            conn.close()
+            if row:
+                order = dict(row)
+                try:
+                    order["order_items"] = json.loads(order["items"] or "[]")
+                except Exception:
+                    order["order_items"] = []
+            else:
+                not_found = True
+
+    return render_template("track_order.html", order=order, not_found=not_found, query=query)
+
+
+@app.route("/admin/login", methods=["GET", "POST"])
+def admin_login():
+    error = None
+    if request.method == "POST":
+        pw = request.form.get("password", "")
+        if pw == ADMIN_PASSWORD:
+            session["admin"] = True
+            return redirect(url_for("admin_orders"))
+        else:
+            error = "Wrong password!"
+    return render_template("admin_login.html", error=error)
+
+
+@app.route("/admin/orders")
+def admin_orders():
+    if not session.get("admin"):
+        return redirect(url_for("admin_login"))
+
+    conn = get_db()
+    rows = conn.execute("SELECT * FROM orders ORDER BY id DESC").fetchall()
+    conn.close()
+
+    orders = []
+    for r in rows:
+        parsed_items = []
+        try:
+            parsed_items = json.loads(r["items"] or "[]")
+        except Exception:
+            parsed_items = []
+
+        pm = "Cash on Delivery"
+        try:
+            if "payment_method" in r.keys() and r["payment_method"]:
+                pm = r["payment_method"]
+        except Exception:
+            pm = "Cash on Delivery"
+
+        st = "Received"
+        try:
+            if "status" in r.keys() and r["status"]:
+                st = r["status"]
+        except Exception:
+            st = "Received"
+
+        tn = ""
+        try:
+            if "tracking_number" in r.keys() and r["tracking_number"]:
+                tn = r["tracking_number"]
+        except Exception:
+            tn = ""
+
+        orders.append({
+            "id": r["id"],
+            "customer_name": r["customer_name"],
+            "phone": r["phone"],
+            "address": r["address"],
+            "total": r["total"],
+            "order_items": parsed_items,
+            "payment_method": pm,
+            "status": st,
+            "tracking_number": tn,
+            "created_at": r["created_at"],
+        })
+
+    return render_template("admin_orders.html", orders=orders)
+
+
+@app.route("/admin/update-status", methods=["POST"])
+def admin_update_status():
+    if not session.get("admin"):
+        return redirect(url_for("admin_login"))
+
+    order_id = request.form.get("order_id")
+    new_status = request.form.get("status")
+    if order_id and new_status:
+        conn = get_db()
+        conn.execute("UPDATE orders SET status=? WHERE id=?", (new_status, order_id))
+        conn.commit()
+        conn.close()
+    return redirect(url_for("admin_orders"))
+
+
+@app.route("/admin/logout")
+def admin_logout():
+    session.pop("admin", None)
+    return redirect(url_for("admin_login"))
+
+
+if __name__ == "__main__":
+    os.makedirs("static/images/products", exist_ok=True)
+    init_db()
+    print("ShoppingBD running at http://127.0.0.1:5000")
+    app.run(debug=True)
