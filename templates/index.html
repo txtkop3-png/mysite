@@ -77,15 +77,22 @@
     .cart-close{background:none;border:none;font-size:1.6rem;line-height:1;cursor:pointer;color:var(--muted)}
     .cart-body{flex:1;overflow-y:auto;overflow-x:hidden;padding:16px 20px}
 
-    .mini-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:flex-start;width:100%}
-    .mini-item img{width:56px;height:56px;object-fit:contain;background:var(--bg);border-radius:8px;padding:6px;flex-shrink:0}
+    .mini-item{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center;width:100%}
+    .mini-item img{width:54px;height:54px;object-fit:contain;background:var(--bg);border-radius:8px;padding:6px;flex-shrink:0}
     .mini-item-info{flex:1;min-width:0}
     .mini-item-info .n{font-weight:700;font-size:.9rem;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .mini-item-info .p{color:var(--accent);font-weight:800;font-size:.9rem}
-    .mini-qty{display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap}
+    .mini-item-info .p{color:var(--accent);font-weight:800;font-size:.88rem}
+    .mini-qty{display:flex;align-items:center;gap:5px;margin-top:5px}
     .mini-qty button{width:24px;height:24px;border-radius:6px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:800;flex-shrink:0}
-    .mini-qty span{font-size:.85rem;font-weight:700;min-width:18px;text-align:center}
-    .mini-remove{background:none;border:none;color:#b42318;cursor:pointer;font-size:.75rem;font-weight:700;padding:0;margin-left:8px;white-space:nowrap}
+    .mini-qty span{font-size:.84rem;font-weight:700;min-width:18px;text-align:center}
+    
+    /* Remove button — ডানদিকে আলাদা */
+    .mini-remove{
+      background:#fee4e2;color:#b42318;border:none;cursor:pointer;
+      font-size:.75rem;font-weight:700;padding:6px 8px;border-radius:7px;
+      flex-shrink:0;align-self:center;
+    }
+    .mini-remove:hover{background:#fecdca}
 
     .cart-empty{text-align:center;color:var(--muted);padding:40px 0;font-size:.95rem}
     .cart-footer{padding:16px 20px;border-top:1px solid var(--line);background:var(--white)}
@@ -309,9 +316,9 @@ function renderMiniCart(){
           <button onclick="miniQty(${idx},-1)">−</button>
           <span>${item.qty}</span>
           <button onclick="miniQty(${idx},1)">+</button>
-          <button class="mini-remove" onclick="miniRemove(${idx})">Remove</button>
         </div>
       </div>
+      <button class="mini-remove" onclick="miniRemove(${idx})">🗑 Remove</button>
     </div>`;
   });
   body.innerHTML = html;
