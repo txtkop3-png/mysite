@@ -133,7 +133,7 @@
 
     @media (max-width:1024px){ .grid{grid-template-columns:repeat(3,1fr)} }
 
-    /* ── মোবাইল ভিউ (width ও height অটো, background transparent) ── */
+    /* ── মোবাইল ভিউ: শুধু উচ্চতা কাটা (width ফুল থাকবে) ── */
     @media (max-width:768px){
       .header-inner{padding:10px 12px;gap:8px;display:flex;flex-wrap:wrap;align-items:center}
       .logo{font-size:1.2rem;gap:6px;order:1;margin-right:auto}
@@ -144,45 +144,47 @@
       .search-box{order:3;width:100%;margin:4px 0 0 0;flex:none;box-sizing:border-box}
       .search-box input{width:100%;padding:5px}
 
-      /* মোবাইল ক্যারোজেল: width 100%, height auto */
+      /* মোবাইল ক্যারোজেল: height 100px, width 100%, object-fit cover */
       .carousel {
         width: 100%;
         max-width: 100%;
-        height: auto;
-        margin: 10px auto 0 auto;
+        height: 100px;
+        margin: 0;
         border-radius: 0;
         background: transparent;
         overflow: hidden;
       }
       .carousel .slides {
-        height: auto;
+        height: 100%;
       }
       .carousel .slide {
-        position: relative;
-        inset: auto;
-        height: auto;
-        opacity: 1;
-        display: none;
+        position: absolute;
+        inset: 0;
+        height: 100%;
+        opacity: 0;
+        pointer-events: none;
       }
       .carousel .slide.active {
-        display: block;
+        opacity: 1;
+        pointer-events: auto;
       }
       .carousel .slide img {
         width: 100%;
-        height: auto;
-        object-fit: contain;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
         display: block;
       }
       .carousel .arrow {
-        width: 26px;
-        height: 26px;
-        font-size: 16px;
+        width: 24px;
+        height: 24px;
+        font-size: 14px;
       }
-      .carousel .prev { left: 6px; }
-      .carousel .next { right: 6px; }
+      .carousel .prev { left: 4px; }
+      .carousel .next { right: 4px; }
       .carousel .dots {
-        bottom: 6px;
-        padding: 4px 8px;
+        bottom: 4px;
+        padding: 2px 6px;
       }
 
       .wrap{padding:0 12px 20px}
