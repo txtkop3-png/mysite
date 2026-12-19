@@ -206,7 +206,6 @@ function updateCount(){
 function loadSummary(){
   var cart = getCart();
   updateCount();
-  if(cart.length === 0){ location.href = "/cart"; return; }
   var subtotal = cart.reduce((s,i)=>s+i.price*i.qty, 0);
   document.getElementById("itemCount").textContent = cart.reduce((s,i)=>s+i.qty, 0);
   document.getElementById("subtotal").textContent = "৳" + subtotal;
@@ -215,6 +214,10 @@ function loadSummary(){
 async function placeOrder(e){
   e.preventDefault();
   var cart = getCart();
+  if (!cart || cart.length === 0) {
+    alert("Your cart is empty!");
+    return;
+  }
   var subtotal = cart.reduce((s,i)=>s+i.price*i.qty, 0);
   var pmEl = document.querySelector('input[name="payment_method"]:checked');
   var paymentMethod = pmEl ? pmEl.value : "Cash on Delivery";
