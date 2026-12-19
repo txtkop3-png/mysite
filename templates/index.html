@@ -133,7 +133,7 @@
 
     @media (max-width:1024px){ .grid{grid-template-columns:repeat(3,1fr)} }
 
-    /* ── মোবাইল ভিউ (ক্যারোজেল 140px) ── */
+    /* ── মোবাইল ভিউ (ক্যারোজেল ফিক্স) ── */
     @media (max-width:768px){
       .header-inner{padding:10px 12px;gap:8px;display:flex;flex-wrap:wrap;align-items:center}
       .logo{font-size:1.2rem;gap:6px;order:1;margin-right:auto}
@@ -144,9 +144,9 @@
       .search-box{order:3;width:100%;margin:4px 0 0 0;flex:none;box-sizing:border-box}
       .search-box input{width:100%;padding:5px}
 
-      /* মোবাইলে ক্যারোজেল ছোট ও ফিট */
+      /* মোবাইল ক্যারোজেল */
       .carousel {
-        height: 140px;
+        height: 200px;
         width: 100%;
         max-width: 100%;
         margin: 0;
@@ -159,15 +159,15 @@
         transform: scale(1.25);
       }
       .carousel .arrow {
-        width: 26px;
-        height: 26px;
-        font-size: 16px;
+        width: 30px;
+        height: 30px;
+        font-size: 18px;
       }
-      .carousel .prev { left: 4px; }
-      .carousel .next { right: 4px; }
+      .carousel .prev { left: 6px; }
+      .carousel .next { right: 6px; }
       .carousel .dots {
-        bottom: 5px;
-        padding: 3px 8px;
+        bottom: 8px;
+        padding: 4px 10px;
       }
 
       .wrap{padding:0 12px 20px}
