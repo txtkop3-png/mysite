@@ -32,7 +32,7 @@
       width: calc(100% - 48px);
       height: 380px;
       overflow: hidden;
-      background: #0f172a;
+      background: transparent;
       margin: 14px auto 0 auto;
       border-radius: 14px;
     }
@@ -133,7 +133,7 @@
 
     @media (max-width:1024px){ .grid{grid-template-columns:repeat(3,1fr)} }
 
-    /* ── মোবাইল ভিউ (width কমানো, height auto) ── */
+    /* ── মোবাইল ভিউ (width ও height অটো, background transparent) ── */
     @media (max-width:768px){
       .header-inner{padding:10px 12px;gap:8px;display:flex;flex-wrap:wrap;align-items:center}
       .logo{font-size:1.2rem;gap:6px;order:1;margin-right:auto}
@@ -144,13 +144,13 @@
       .search-box{order:3;width:100%;margin:4px 0 0 0;flex:none;box-sizing:border-box}
       .search-box input{width:100%;padding:5px}
 
-      /* মোবাইল ক্যারোজেল: width কম, height auto */
+      /* মোবাইল ক্যারোজেল: width 100%, height auto */
       .carousel {
-        width: calc(100% - 24px);
-        max-width: calc(100% - 24px);
+        width: 100%;
+        max-width: 100%;
         height: auto;
         margin: 10px auto 0 auto;
-        border-radius: 12px;
+        border-radius: 0;
         background: transparent;
         overflow: hidden;
       }
