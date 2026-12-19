@@ -25,7 +25,7 @@
     .search-box button:hover{background:var(--accent-h)}
     .cart-btn{flex-shrink:0;background:var(--white);color:var(--ink);padding:8px 16px;border-radius:9px;border:none;font-weight:700;cursor:pointer}
 
-    /* ── Carousel (ডেস্কটপ) ── */
+    /* ── Carousel (ডেস্কটপ: বড়, মোবাইল: ছোট) ── */
     .carousel {
       position: relative;
       max-width: 1192px;
@@ -133,7 +133,7 @@
 
     @media (max-width:1024px){ .grid{grid-template-columns:repeat(3,1fr)} }
 
-    /* ── মোবাইল ভিউ (সম্পূর্ণ ফিক্স) ── */
+    /* ── মোবাইল ভিউ (শুধু মোবাইলে ক্যারোজেল ছোট) ── */
     @media (max-width:768px){
       .header-inner{padding:10px 12px;gap:8px;display:flex;flex-wrap:wrap;align-items:center}
       .logo{font-size:1.2rem;gap:6px;order:1;margin-right:auto}
@@ -143,7 +143,32 @@
       .cart-btn{order:2;padding:6px 12px;font-size:.78rem;border-radius:8px;margin-left:0}
       .search-box{order:3;width:100%;margin:4px 0 0 0;flex:none;box-sizing:border-box}
       .search-box input{width:100%;padding:5px}
-      
+
+      /* মোবাইল ক্যারোজেল */
+      .carousel {
+        height: 200px;
+        width: 100%;
+        max-width: 100%;
+        margin: 0;
+        border-radius: 0;
+        background: #0f172a;
+      }
+      .carousel .slide img {
+        object-fit: cover;
+        object-position: center;
+      }
+      .carousel .arrow {
+        width: 30px;
+        height: 30px;
+        font-size: 18px;
+      }
+      .carousel .prev { left: 6px; }
+      .carousel .next { right: 6px; }
+      .carousel .dots {
+        bottom: 8px;
+        padding: 4px 10px;
+      }
+
       .wrap{padding:0 12px 20px}
       .grid{grid-template-columns:repeat(2,1fr);gap:10px}
       .thumb{height:125px;padding:8px}
@@ -163,47 +188,6 @@
 
     .toast{position:fixed;bottom:22px;right:22px;background:var(--dark);color:var(--white);padding:11px 18px;border-radius:10px;opacity:0;transform:translateY(14px);transition:.25s;z-index:300;font-weight:600}
     .toast.show{opacity:1;transform:translateY(0)}
-
-    /* ── Carousel Mobile Override (শেষে বসানো, সব ওভাররাইড করবে) ── */
-    @media (max-width: 768px) {
-      .carousel {
-        width: 100% !important;
-        max-width: 100% !important;
-        height: 220px !important;
-        margin: 0 !important;
-        border-radius: 0 !important;
-        background: #0f172a !important;
-        overflow: hidden !important;
-      }
-      .carousel .slides {
-        width: 100% !important;
-        height: 100% !important;
-      }
-      .carousel .slide {
-        width: 100% !important;
-        height: 100% !important;
-        background: #0f172a !important;
-      }
-      .carousel .slide img {
-        width: 100% !important;
-        height: 100% !important;
-        object-fit: cover !important;
-        object-position: center !important;
-        display: block !important;
-        transform: scale(1.05);
-      }
-      .carousel .arrow {
-        width: 32px !important;
-        height: 32px !important;
-        font-size: 20px !important;
-      }
-      .carousel .prev { left: 8px !important; }
-      .carousel .next { right: 8px !important; }
-      .carousel .dots {
-        bottom: 8px !important;
-        padding: 4px 10px !important;
-      }
-    }
   </style>
 </head>
 <body>
@@ -232,21 +216,15 @@
 </header>
 
 {% if not search_query %}
-<section class="carousel" id="carousel" style="position:relative; width:100%; max-width:100%; height:220px; overflow:hidden; background:#0f172a; margin:0; border-radius:0;">
-  <div class="slides" style="position:relative; width:100%; height:100%;">
-    <div class="slide active" style="position:absolute; inset:0; width:100%; height:100%; background:#0f172a; opacity:1; z-index:2;">
-      <img src="{{ url_for('static', filename='images/carousel/slide1.jpg') }}" alt="Slide 1" style="width:100%; height:100%; object-fit:cover; object-position:center; display:block; transform:scale(1.05);">
-    </div>
-    <div class="slide" style="position:absolute; inset:0; width:100%; height:100%; background:#0f172a; opacity:0; z-index:1;">
-      <img src="{{ url_for('static', filename='images/carousel/slide2.jpg') }}" alt="Slide 2" style="width:100%; height:100%; object-fit:cover; object-position:center; display:block; transform:scale(1.05);">
-    </div>
-    <div class="slide" style="position:absolute; inset:0; width:100%; height:100%; background:#0f172a; opacity:0; z-index:1;">
-      <img src="{{ url_for('static', filename='images/carousel/slide3.jpg') }}" alt="Slide 3" style="width:100%; height:100%; object-fit:cover; object-position:center; display:block; transform:scale(1.05);">
-    </div>
+<section class="carousel" id="carousel">
+  <div class="slides">
+    <div class="slide active"><img src="{{ url_for('static', filename='images/carousel/slide1.jpg') }}" alt="Slide 1"></div>
+    <div class="slide"><img src="{{ url_for('static', filename='images/carousel/slide2.jpg') }}" alt="Slide 2"></div>
+    <div class="slide"><img src="{{ url_for('static', filename='images/carousel/slide3.jpg') }}" alt="Slide 3"></div>
   </div>
-  <button type="button" class="arrow prev" id="carPrevBtn" aria-label="Previous slide" style="position:absolute; left:8px; top:50%; transform:translateY(-50%); width:32px; height:32px; border-radius:50%; border:none; background:rgba(15,23,42,.65); color:#fff; font-size:20px; cursor:pointer; z-index:20; display:flex; align-items:center; justify-content:center;">&#8249;</button>
-  <button type="button" class="arrow next" id="carNextBtn" aria-label="Next slide" style="position:absolute; right:8px; top:50%; transform:translateY(-50%); width:32px; height:32px; border-radius:50%; border:none; background:rgba(15,23,42,.65); color:#fff; font-size:20px; cursor:pointer; z-index:20; display:flex; align-items:center; justify-content:center;">&#8250;</button>
-  <div class="dots" id="carouselDots" style="position:absolute; bottom:8px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:8px; padding:4px 10px; border-radius:999px; background:rgba(15,23,42,.65); z-index:20;">
+  <button type="button" class="arrow prev" id="carPrevBtn" aria-label="Previous slide">&#8249;</button>
+  <button type="button" class="arrow next" id="carNextBtn" aria-label="Next slide">&#8250;</button>
+  <div class="dots" id="carouselDots">
     <button type="button" class="dot active" data-idx="0" aria-label="Slide 1"></button>
     <button type="button" class="dot" data-idx="1" aria-label="Slide 2"></button>
     <button type="button" class="dot" data-idx="2" aria-label="Slide 3"></button>
