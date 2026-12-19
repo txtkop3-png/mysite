@@ -25,7 +25,7 @@
     .search-box button:hover{background:var(--accent-h)}
     .cart-btn{flex-shrink:0;background:var(--white);color:var(--ink);padding:8px 16px;border-radius:9px;border:none;font-weight:700;cursor:pointer}
 
-    /* ── Carousel (ডেস্কটপ: বড়, মোবাইল: ছোট) ── */
+    /* ── Carousel (ডেস্কটপ) ── */
     .carousel {
       position: relative;
       max-width: 1192px;
@@ -133,7 +133,7 @@
 
     @media (max-width:1024px){ .grid{grid-template-columns:repeat(3,1fr)} }
 
-    /* ── মোবাইল ভিউ (শুধু মোবাইলে ক্যারোজেল ছোট) ── */
+    /* ── মোবাইল ভিউ (ক্যারোজেল 140px) ── */
     @media (max-width:768px){
       .header-inner{padding:10px 12px;gap:8px;display:flex;flex-wrap:wrap;align-items:center}
       .logo{font-size:1.2rem;gap:6px;order:1;margin-right:auto}
@@ -144,9 +144,9 @@
       .search-box{order:3;width:100%;margin:4px 0 0 0;flex:none;box-sizing:border-box}
       .search-box input{width:100%;padding:5px}
 
-      /* মোবাইল ক্যারোজেল */
+      /* মোবাইলে ক্যারোজেল ছোট ও ফিট */
       .carousel {
-        height: 200px;
+        height: 140px;
         width: 100%;
         max-width: 100%;
         margin: 0;
@@ -156,17 +156,18 @@
       .carousel .slide img {
         object-fit: cover;
         object-position: center;
+        transform: scale(1.25);
       }
       .carousel .arrow {
-        width: 30px;
-        height: 30px;
-        font-size: 18px;
+        width: 26px;
+        height: 26px;
+        font-size: 16px;
       }
-      .carousel .prev { left: 6px; }
-      .carousel .next { right: 6px; }
+      .carousel .prev { left: 4px; }
+      .carousel .next { right: 4px; }
       .carousel .dots {
-        bottom: 8px;
-        padding: 4px 10px;
+        bottom: 5px;
+        padding: 3px 8px;
       }
 
       .wrap{padding:0 12px 20px}
@@ -324,6 +325,29 @@
   if (nextBtn) nextBtn.addEventListener("click", function() { goTo(idx + 1); restart(); });
   dots.forEach(function(dot, i) { dot.addEventListener("click", function() { goTo(i); restart(); }); });
   goTo(0); restart();
+
+  // মোবাইলে ছবি অটো-ক্রপ (সাদা অংশ কাটার জন্য)
+  function applyMobileCrop() {
+    if (window.innerWidth <= 768) {
+      slides.forEach(function(slide) {
+        var img = slide.querySelector("img");
+        if (img) {
+          img.style.transform = "scale(1.25)";
+          img.style.objectFit = "cover";
+          img.style.objectPosition = "center";
+        }
+      });
+    } else {
+      slides.forEach(function(slide) {
+        var img = slide.querySelector("img");
+        if (img) {
+          img.style.transform = "none";
+        }
+      });
+    }
+  }
+  applyMobileCrop();
+  window.addEventListener("resize", applyMobileCrop);
 })();
 
 function getCart(){ try{return JSON.parse(localStorage.getItem("cart")||"[]");}catch{return[];} }
