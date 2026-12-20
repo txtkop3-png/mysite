@@ -111,7 +111,7 @@
 
       <div class="order-total">Total: ৳{{ o.total }}</div>
 
-      <form class="status-form" method="POST" action="/admin/update-status">
+      <form class="status-form" method="POST" action="/admin/orders">
         <input type="hidden" name="order_id" value="{{ o.id }}">
         <label>Update Status:</label>
         <select name="status">
