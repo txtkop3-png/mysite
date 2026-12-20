@@ -1,6 +1,7 @@
 import json
 import os
 import sqlite3
+from datetime import datetime
 from flask import Flask, jsonify, render_template, request, session, redirect, url_for
 
 app = Flask(__name__)
@@ -39,14 +40,14 @@ def init_db():
         "id INTEGER PRIMARY KEY AUTOINCREMENT, customer_name TEXT, phone TEXT, "
         "address TEXT, total INTEGER, items TEXT, payment_method TEXT, "
         "status TEXT DEFAULT 'Received', tracking_number TEXT, "
-        "updated_at TIMESTAMP, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)"
+        "updated_at TEXT, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)"
     )
 
     for col_sql in [
         "ALTER TABLE orders ADD COLUMN payment_method TEXT DEFAULT 'Cash on Delivery'",
         "ALTER TABLE orders ADD COLUMN status TEXT DEFAULT 'Received'",
         "ALTER TABLE orders ADD COLUMN tracking_number TEXT",
-        "ALTER TABLE orders ADD COLUMN updated_at TIMESTAMP",
+        "ALTER TABLE orders ADD COLUMN updated_at TEXT",
     ]:
         try:
             c.execute(col_sql)
@@ -338,11 +339,13 @@ def admin_update_status():
 
     order_id = request.form.get("order_id")
     new_status = (request.form.get("status") or "").strip()
+    now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
     if order_id and new_status:
         conn = get_db()
         conn.execute(
-            "UPDATE orders SET status=?, updated_at=CURRENT_TIMESTAMP WHERE id=?",
-            (new_status, order_id),
+            "UPDATE orders SET status=?, updated_at=? WHERE id=?",
+            (new_status, now_str, order_id),
         )
         conn.commit()
         conn.close()
