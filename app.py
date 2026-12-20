@@ -215,12 +215,14 @@ def checkout():
             tracking_number = "SBD-" + str(1000 + order_id)
             conn.execute("UPDATE orders SET tracking_number=? WHERE id=?", (tracking_number, order_id))
 
-            # অর্ডার তৈরির সময় 'Received' স্ট্যাটাসের ইতিহাস সেভ
-            now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-            conn.execute(
-                "INSERT INTO order_status_history (order_id, status, changed_at) VALUES (?, ?, ?)",
-                (order_id, "Received", now_str),
-            )
+            try:
+                now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                conn.execute(
+                    "INSERT INTO order_status_history (order_id, status, changed_at) VALUES (?, ?, ?)",
+                    (order_id, "Received", now_str),
+                )
+            except Exception:
+                pass
 
             conn.commit()
         except Exception as e:
@@ -261,11 +263,14 @@ def track_order():
                 except Exception:
                     order["order_items"] = []
 
-                hist_rows = conn.execute(
-                    "SELECT status, changed_at FROM order_status_history WHERE order_id=? ORDER BY id ASC",
-                    (row["id"],),
-                ).fetchall()
-                order["status_history"] = [dict(h) for h in hist_rows]
+                try:
+                    hist_rows = conn.execute(
+                        "SELECT status, changed_at FROM order_status_history WHERE order_id=? ORDER BY id ASC",
+                        (row["id"],),
+                    ).fetchall()
+                    order["status_history"] = [dict(h) for h in hist_rows]
+                except Exception:
+                    order["status_history"] = []
             else:
                 not_found = True
             conn.close()
@@ -295,6 +300,16 @@ def admin_orders():
 
     conn = get_db()
 
+    # টেবিল না থাকলে তৈরি করে নেওয়া
+    try:
+        conn.execute(
+            "CREATE TABLE IF NOT EXISTS order_status_history ("
+            "id INTEGER PRIMARY KEY AUTOINCREMENT, order_id INTEGER, "
+            "status TEXT, changed_at TEXT)"
+        )
+    except Exception:
+        pass
+
     if request.method == "POST":
         order_id = request.form.get("order_id")
         new_status = (request.form.get("status") or "").strip()
@@ -317,14 +332,17 @@ def admin_orders():
     rows = conn.execute("SELECT * FROM orders ORDER BY id DESC").fetchall()
 
     history_map = {}
-    hist_rows = conn.execute(
-        "SELECT order_id, status, changed_at FROM order_status_history ORDER BY id ASC"
-    ).fetchall()
-    for h in hist_rows:
-        history_map.setdefault(h["order_id"], []).append({
-            "status": h["status"],
-            "changed_at": h["changed_at"],
-        })
+    try:
+        hist_rows = conn.execute(
+            "SELECT order_id, status, changed_at FROM order_status_history ORDER BY id ASC"
+        ).fetchall()
+        for h in hist_rows:
+            history_map.setdefault(h["order_id"], []).append({
+                "status": h["status"],
+                "changed_at": h["changed_at"],
+            })
+    except Exception:
+        history_map = {}
 
     conn.close()
 
