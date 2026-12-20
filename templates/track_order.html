@@ -33,7 +33,6 @@
     .result{margin-top:22px;border-top:1px solid var(--line);padding-top:18px}
     .order-meta{font-size:.9rem;color:var(--muted);margin-bottom:6px}
     .tracking-num{font-size:1.1rem;font-weight:800;color:var(--accent);margin-bottom:12px}
-    .time-meta{font-size:.85rem;color:var(--muted);margin-bottom:12px}
     .steps{display:flex;justify-content:space-between;gap:6px;margin:20px 0}
     .step{flex:1;text-align:center;font-size:.75rem;font-weight:700;color:var(--muted);position:relative;padding-top:24px}
     .step::before{content:"";position:absolute;top:8px;left:50%;transform:translateX(-50%);width:14px;height:14px;border-radius:50%;background:#d0d5dd;z-index:2}
@@ -42,4 +41,116 @@
     .step.done{color:var(--accent)}
     .step.done::before{background:var(--accent)}
     .step.done::after{background:var(--accent)}
-    .not-found{color:#b42318;background:#fee4e2;border:1px solid #fecdca;border-radius:9px;padding:12px;margin-top:
+    .not-found{color:#b42318;background:#fee4e2;border:1px solid #fecdca;border-radius:9px;padding:12px;margin-top:18px;font-weight:600}
+    .items-box{background:#f6f7f9;border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:14px}
+    .item-row{display:flex;justify-content:space-between;font-size:.9rem;padding:4px 0;border-bottom:1px dashed var(--line)}
+    .item-row:last-child{border-bottom:none}
+    .status-history{margin-top:14px;padding:12px;background:#f6f7f9;border:1px solid var(--line);border-radius:10px}
+    .status-history strong{font-size:.8rem;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:8px}
+    .hist-row{display:flex;justify-content:space-between;font-size:.88rem;padding:4px 0;border-bottom:1px dashed var(--line)}
+    .hist-row:last-child{border-bottom:none}
+
+    @media (max-width:768px){
+      .header-inner{padding:10px 12px;gap:8px}
+      .logo{font-size:1.2rem}
+      .wrap{padding:0 12px}
+      .track-card{padding:18px}
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <a href="/" class="logo" aria-label="ShoppingBD Home">
+      <span class="logo-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <path d="M6 7h12l-1 12H7L6 7Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M9.5 7V5.5a2.5 2.5 0 0 1 5 0V7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="logo-text">Shopping<span class="logo-bd">BD</span></span>
+    </a>
+    <nav class="menu">
+      <a href="/">Home</a>
+      <a href="/#categories">Categories</a>
+      <a href="/track">Track Order</a>
+    </nav>
+    <button type="button" class="cart-btn" onclick="location.href='/cart'">Cart (<span id="cartCount">0</span>)</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="track-card">
+    <h1>📦 Track Your Order</h1>
+    <p class="sub">আপনার Tracking Number (যেমন: SBD-1001) এবং অর্ডারের সময় দেওয়া ফোন নাম্বার—দুটোই দিন।</p>
+
+    <form method="POST" class="track-form">
+      <label>Tracking Number / Order ID</label>
+      <input type="text" name="tracking" placeholder="SBD-1001 বা Order ID" value="{{ query }}" required>
+
+      <label>Phone Number</label>
+      <input type="tel" name="phone" placeholder="01XXXXXXXXX" value="{{ phone_query }}" required>
+
+      <button type="submit">Track</button>
+    </form>
+
+    {% if not_found %}
+      <div class="not-found">❌ এই তথ্য অনুযায়ী কোনো অর্ডার পাওয়া যায়নি। ট্র্যাকিং নাম্বার ও ফোন নাম্বার মিলিয়ে দেখুন।</div>
+    {% endif %}
+
+    {% if order %}
+      {% set st = (order.status or 'Received')|lower %}
+      <div class="result">
+        <div class="tracking-num">Tracking: {{ order.tracking_number or 'N/A' }}</div>
+        <div class="order-meta">Customer: {{ order.customer_name }}</div>
+        <div class="order-meta">Phone: {{ order.phone }}</div>
+        <div class="order-meta">Payment: {{ order.payment_method or 'Cash on Delivery' }}</div>
+        <div class="order-meta">Current Status: <strong>{{ order.status or 'Received' }}</strong></div>
+
+        <div class="steps">
+          <div class="step {% if st in ['received','processing','shipped','delivered'] %}done{% endif %}">Received</div>
+          <div class="step {% if st in ['processing','shipped','delivered'] %}done{% endif %}">Processing</div>
+          <div class="step {% if st in ['shipped','delivered'] %}done{% endif %}">Shipped</div>
+          <div class="step {% if st == 'delivered' %}done{% endif %}">Delivered</div>
+        </div>
+
+        {% if order.status_history %}
+        <div class="status-history">
+          <strong>Status History</strong>
+          {% for h in order.status_history %}
+          <div class="hist-row">
+            <span style="font-weight:700;">{{ h.status }}</span>
+            <span style="color:var(--muted);">{{ h.changed_at }}</span>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="items-box">
+          {% for it in order.order_items %}
+          <div class="item-row">
+            <span>{{ it.name }} × {{ it.qty }}</span>
+            <span>৳{{ it.price * it.qty }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+(function() {
+  function updateCartCount() {
+    try {
+      var cart = JSON.parse(localStorage.getItem("cart") || "[]");
+      var total = cart.reduce(function(sum, item) { return sum + (item.qty || 0); }, 0);
+      var el = document.getElementById("cartCount");
+      if (el) el.textContent = total;
+    } catch (e) {}
+  }
+  updateCartCount();
+})();
+</script>
+</body>
+</html>
