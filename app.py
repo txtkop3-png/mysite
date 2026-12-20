@@ -42,6 +42,11 @@ def init_db():
         "status TEXT DEFAULT 'Received', tracking_number TEXT, "
         "updated_at TEXT, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)"
     )
+    c.execute(
+        "CREATE TABLE IF NOT EXISTS order_status_history ("
+        "id INTEGER PRIMARY KEY AUTOINCREMENT, order_id INTEGER, "
+        "status TEXT, changed_at TEXT)"
+    )
 
     for col_sql in [
         "ALTER TABLE orders ADD COLUMN payment_method TEXT DEFAULT 'Cash on Delivery'",
@@ -210,6 +215,13 @@ def checkout():
             tracking_number = "SBD-" + str(1000 + order_id)
             conn.execute("UPDATE orders SET tracking_number=? WHERE id=?", (tracking_number, order_id))
 
+            # অর্ডার তৈরির সময় 'Received' স্ট্যাটাসের ইতিহাস সেভ
+            now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            conn.execute(
+                "INSERT INTO order_status_history (order_id, status, changed_at) VALUES (?, ?, ?)",
+                (order_id, "Received", now_str),
+            )
+
             conn.commit()
         except Exception as e:
             conn.rollback()
@@ -242,15 +254,21 @@ def track_order():
                 "SELECT * FROM orders WHERE (tracking_number=? OR id=?) AND phone=?",
                 (query, query if query.isdigit() else -1, phone_query),
             ).fetchone()
-            conn.close()
             if row:
                 order = dict(row)
                 try:
                     order["order_items"] = json.loads(order["items"] or "[]")
                 except Exception:
                     order["order_items"] = []
+
+                hist_rows = conn.execute(
+                    "SELECT status, changed_at FROM order_status_history WHERE order_id=? ORDER BY id ASC",
+                    (row["id"],),
+                ).fetchall()
+                order["status_history"] = [dict(h) for h in hist_rows]
             else:
                 not_found = True
+            conn.close()
         else:
             not_found = True
 
@@ -282,13 +300,14 @@ def admin_orders():
         new_status = (request.form.get("status") or "").strip()
         if order_id and new_status:
             try:
-                cols = [row[1] for row in conn.execute("PRAGMA table_info(orders)").fetchall()]
-                if "updated_at" not in cols:
-                    conn.execute("ALTER TABLE orders ADD COLUMN updated_at TEXT")
                 now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
                 conn.execute(
                     "UPDATE orders SET status=?, updated_at=? WHERE id=?",
                     (new_status, now_str, order_id),
+                )
+                conn.execute(
+                    "INSERT INTO order_status_history (order_id, status, changed_at) VALUES (?, ?, ?)",
+                    (order_id, new_status, now_str),
                 )
                 conn.commit()
             except Exception as e:
@@ -296,6 +315,17 @@ def admin_orders():
                 print("Status update error:", e)
 
     rows = conn.execute("SELECT * FROM orders ORDER BY id DESC").fetchall()
+
+    history_map = {}
+    hist_rows = conn.execute(
+        "SELECT order_id, status, changed_at FROM order_status_history ORDER BY id ASC"
+    ).fetchall()
+    for h in hist_rows:
+        history_map.setdefault(h["order_id"], []).append({
+            "status": h["status"],
+            "changed_at": h["changed_at"],
+        })
+
     conn.close()
 
     orders = []
@@ -346,6 +376,7 @@ def admin_orders():
             "tracking_number": tn,
             "updated_at": ua,
             "created_at": r["created_at"],
+            "status_history": history_map.get(r["id"], []),
         })
 
     return render_template("admin_orders.html", orders=orders)
