@@ -277,20 +277,23 @@ def admin_orders():
 
     conn = get_db()
 
-    # POST রিকোয়েস্ট এলে স্ট্যাটাস আপডেট করা
     if request.method == "POST":
         order_id = request.form.get("order_id")
         new_status = (request.form.get("status") or "").strip()
-        now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         if order_id and new_status:
             try:
+                cols = [row[1] for row in conn.execute("PRAGMA table_info(orders)").fetchall()]
+                if "updated_at" not in cols:
+                    conn.execute("ALTER TABLE orders ADD COLUMN updated_at TEXT")
+                now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
                 conn.execute(
                     "UPDATE orders SET status=?, updated_at=? WHERE id=?",
                     (new_status, now_str, order_id),
                 )
                 conn.commit()
-            except Exception:
+            except Exception as e:
                 conn.rollback()
+                print("Status update error:", e)
 
     rows = conn.execute("SELECT * FROM orders ORDER BY id DESC").fetchall()
     conn.close()
