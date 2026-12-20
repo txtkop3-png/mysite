@@ -328,7 +328,7 @@ def admin_update_status():
         return redirect(url_for("admin_login"))
 
     order_id = request.form.get("order_id")
-    new_status = request.form.get("status")
+    new_status = (request.form.get("status") or "").strip()
     if order_id and new_status:
         conn = get_db()
         conn.execute("UPDATE orders SET status=? WHERE id=?", (new_status, order_id))
