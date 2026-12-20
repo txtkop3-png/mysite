@@ -40,7 +40,7 @@ def init_db():
         "id INTEGER PRIMARY KEY AUTOINCREMENT, customer_name TEXT, phone TEXT, "
         "address TEXT, total INTEGER, items TEXT, payment_method TEXT, "
         "status TEXT DEFAULT 'Received', tracking_number TEXT, "
-        "updated_at TEXT, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)"
+        "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)"
     )
     c.execute(
         "CREATE TABLE IF NOT EXISTS order_status_history ("
@@ -52,7 +52,6 @@ def init_db():
         "ALTER TABLE orders ADD COLUMN payment_method TEXT DEFAULT 'Cash on Delivery'",
         "ALTER TABLE orders ADD COLUMN status TEXT DEFAULT 'Received'",
         "ALTER TABLE orders ADD COLUMN tracking_number TEXT",
-        "ALTER TABLE orders ADD COLUMN updated_at TEXT",
     ]:
         try:
             c.execute(col_sql)
@@ -300,7 +299,6 @@ def admin_orders():
 
     conn = get_db()
 
-    # টেবিল না থাকলে তৈরি করে নেওয়া
     try:
         conn.execute(
             "CREATE TABLE IF NOT EXISTS order_status_history ("
@@ -317,8 +315,8 @@ def admin_orders():
             try:
                 now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
                 conn.execute(
-                    "UPDATE orders SET status=?, updated_at=? WHERE id=?",
-                    (new_status, now_str, order_id),
+                    "UPDATE orders SET status=? WHERE id=?",
+                    (new_status, order_id),
                 )
                 conn.execute(
                     "INSERT INTO order_status_history (order_id, status, changed_at) VALUES (?, ?, ?)",
@@ -375,13 +373,6 @@ def admin_orders():
         except Exception:
             tn = ""
 
-        ua = ""
-        try:
-            if "updated_at" in r.keys() and r["updated_at"]:
-                ua = r["updated_at"]
-        except Exception:
-            ua = ""
-
         orders.append({
             "id": r["id"],
             "customer_name": r["customer_name"],
@@ -392,7 +383,6 @@ def admin_orders():
             "payment_method": pm,
             "status": st,
             "tracking_number": tn,
-            "updated_at": ua,
             "created_at": r["created_at"],
             "status_history": history_map.get(r["id"], []),
         })
