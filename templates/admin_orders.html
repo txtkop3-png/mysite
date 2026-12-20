@@ -39,6 +39,11 @@
     .order-item:last-child{border-bottom:none}
     .order-total{text-align:right;font-weight:800;font-size:1.1rem;color:var(--accent);margin-bottom:12px}
 
+    .status-timeline{background:#f6f7f9;border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+    .status-timeline strong{font-size:.78rem;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px}
+    .timeline-row{display:flex;justify-content:space-between;font-size:.86rem;padding:4px 0;border-bottom:1px dashed var(--line)}
+    .timeline-row:last-child{border-bottom:none}
+
     .status-form{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--line)}
     .status-form label{font-size:.82rem;font-weight:700;color:var(--muted)}
     .status-form select{padding:7px 10px;border:1px solid var(--line);border-radius:8px;font-weight:700;background:#fafbfc;cursor:pointer;outline:none}
@@ -88,7 +93,6 @@
         </span>
         <span class="order-date">
           Ordered: {{ o.created_at }}
-          {% if o.updated_at %} | Updated: {{ o.updated_at }}{% endif %}
         </span>
       </div>
 
@@ -108,6 +112,18 @@
         </div>
         {% endfor %}
       </div>
+
+      {% if o.status_history %}
+      <div class="status-timeline">
+        <strong>Status Timeline</strong>
+        {% for h in o.status_history %}
+        <div class="timeline-row">
+          <span style="font-weight:700;">{{ h.status }}</span>
+          <span style="color:var(--muted);">{{ h.changed_at }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
 
       <div class="order-total">Total: ৳{{ o.total }}</div>
 
