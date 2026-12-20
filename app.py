@@ -39,13 +39,14 @@ def init_db():
         "id INTEGER PRIMARY KEY AUTOINCREMENT, customer_name TEXT, phone TEXT, "
         "address TEXT, total INTEGER, items TEXT, payment_method TEXT, "
         "status TEXT DEFAULT 'Received', tracking_number TEXT, "
-        "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)"
+        "updated_at TIMESTAMP, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)"
     )
 
     for col_sql in [
         "ALTER TABLE orders ADD COLUMN payment_method TEXT DEFAULT 'Cash on Delivery'",
         "ALTER TABLE orders ADD COLUMN status TEXT DEFAULT 'Received'",
         "ALTER TABLE orders ADD COLUMN tracking_number TEXT",
+        "ALTER TABLE orders ADD COLUMN updated_at TIMESTAMP",
     ]:
         try:
             c.execute(col_sql)
@@ -306,6 +307,13 @@ def admin_orders():
         except Exception:
             tn = ""
 
+        ua = ""
+        try:
+            if "updated_at" in r.keys() and r["updated_at"]:
+                ua = r["updated_at"]
+        except Exception:
+            ua = ""
+
         orders.append({
             "id": r["id"],
             "customer_name": r["customer_name"],
@@ -316,6 +324,7 @@ def admin_orders():
             "payment_method": pm,
             "status": st,
             "tracking_number": tn,
+            "updated_at": ua,
             "created_at": r["created_at"],
         })
 
@@ -331,7 +340,10 @@ def admin_update_status():
     new_status = (request.form.get("status") or "").strip()
     if order_id and new_status:
         conn = get_db()
-        conn.execute("UPDATE orders SET status=? WHERE id=?", (new_status, order_id))
+        conn.execute(
+            "UPDATE orders SET status=?, updated_at=CURRENT_TIMESTAMP WHERE id=?",
+            (new_status, order_id),
+        )
         conn.commit()
         conn.close()
     return redirect(url_for("admin_orders"))
