@@ -270,12 +270,28 @@ def admin_login():
     return render_template("admin_login.html", error=error)
 
 
-@app.route("/admin/orders")
+@app.route("/admin/orders", methods=["GET", "POST"])
 def admin_orders():
     if not session.get("admin"):
         return redirect(url_for("admin_login"))
 
     conn = get_db()
+
+    # POST রিকোয়েস্ট এলে স্ট্যাটাস আপডেট করা
+    if request.method == "POST":
+        order_id = request.form.get("order_id")
+        new_status = (request.form.get("status") or "").strip()
+        now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        if order_id and new_status:
+            try:
+                conn.execute(
+                    "UPDATE orders SET status=?, updated_at=? WHERE id=?",
+                    (new_status, now_str, order_id),
+                )
+                conn.commit()
+            except Exception:
+                conn.rollback()
+
     rows = conn.execute("SELECT * FROM orders ORDER BY id DESC").fetchall()
     conn.close()
 
@@ -330,26 +346,6 @@ def admin_orders():
         })
 
     return render_template("admin_orders.html", orders=orders)
-
-
-@app.route("/admin/update-status", methods=["POST"])
-def admin_update_status():
-    if not session.get("admin"):
-        return redirect(url_for("admin_login"))
-
-    order_id = request.form.get("order_id")
-    new_status = (request.form.get("status") or "").strip()
-    now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-
-    if order_id and new_status:
-        conn = get_db()
-        conn.execute(
-            "UPDATE orders SET status=?, updated_at=? WHERE id=?",
-            (new_status, now_str, order_id),
-        )
-        conn.commit()
-        conn.close()
-    return redirect(url_for("admin_orders"))
 
 
 @app.route("/admin/logout")
