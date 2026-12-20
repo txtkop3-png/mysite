@@ -86,7 +86,10 @@
           {% endif %}">
           {{ o.status or 'Received' }}
         </span>
-        <span class="order-date">{{ o.created_at }}</span>
+        <span class="order-date">
+          Ordered: {{ o.created_at }}
+          {% if o.updated_at %} | Updated: {{ o.updated_at }}{% endif %}
+        </span>
       </div>
 
       <div class="order-customer">
