@@ -1,5 +1,6 @@
 import json
 import os
+import secrets
 import sqlite3
 from datetime import datetime
 from flask import Flask, jsonify, render_template, request, session, redirect, url_for
@@ -87,17 +88,6 @@ def init_db():
             "INSERT INTO products (name, price, category, icon, description, stock) VALUES (?, ?, ?, ?, ?, ?)",
             items,
         )
-    else:
-        for name, price, category, icon, description, stock in items:
-            cur = c.execute(
-                "UPDATE products SET price=?, category=?, icon=?, description=?, stock=? WHERE name=?",
-                (price, category, icon, description, stock, name),
-            )
-            if cur.rowcount == 0:
-                c.execute(
-                    "INSERT INTO products (name, price, category, icon, description, stock) VALUES (?, ?, ?, ?, ?, ?)",
-                    (name, price, category, icon, description, stock),
-                )
     conn.commit()
     conn.close()
 
@@ -386,6 +376,50 @@ def admin_add_product():
             conn.close()
             return redirect(url_for("admin_orders"))
     return render_template("admin_add_product.html")
+
+
+@app.route("/admin/products", methods=["GET", "POST"])
+def admin_products():
+    if not session.get("admin"):
+        return redirect(url_for("admin_login"))
+    token = session.setdefault("csrf", secrets.token_hex(16))
+    conn = get_db()
+    if request.method == "POST":
+        f = request.form
+        if f.get("csrf") != token:
+            conn.close()
+            return "Invalid request", 400
+        name = (f.get("name") or "").strip()
+        icon = (f.get("icon") or "").strip()
+        if icon and not icon.startswith("images/products/"):
+            icon = "images/products/" + icon
+        try:
+            price = int(f.get("price"))
+            stock = int(f.get("stock"))
+        except (TypeError, ValueError):
+            conn.close()
+            return "Price and stock must be numbers", 400
+        if name and icon:
+            conn.execute(
+                "UPDATE products SET name=?, price=?, category=?, icon=?, description=?, stock=? WHERE id=?",
+                (name, price, f.get("category"), icon, f.get("description", ""), stock, f.get("id")),
+            )
+            conn.commit()
+        conn.close()
+        return redirect(url_for("admin_products", saved=1))
+    products = conn.execute("SELECT * FROM products ORDER BY id DESC").fetchall()
+    conn.close()
+    return render_template("admin_products.html", products=products, csrf=token)
+
+
+@app.after_request
+def add_products_menu(response):
+    # adds the "Products" link next to "Add Product" on the admin pages
+    if request.path in ("/admin/orders", "/admin/add-product") and response.mimetype == "text/html":
+        html = response.get_data(as_text=True)
+        html = html.replace(">Add Product</a>", '>Add Product</a> <a href="/admin/products">Products</a>', 1)
+        response.set_data(html)
+    return response
 
 
 @app.route("/admin/logout")
