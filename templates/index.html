@@ -25,11 +25,21 @@ button{margin-top:14px;width:100%;padding:11px;border:0;border-radius:8px;backgr
 .grid details{margin:0}
 .grid details[open]{grid-column:1/-1}
 .grid details[hidden]{display:none}
+header.top{display:block;padding:16px 0}
+header.top .header-inner{max-width:1240px;margin:0 auto;padding:0 24px;display:flex;flex-wrap:wrap;align-items:center;gap:16px}
+header.top .logo{font-size:1.65rem;font-weight:800;margin-right:auto}
+header.top .logo span{color:#90e0b8}
+header.top nav{display:flex;flex-wrap:wrap;gap:28px}
+header.top nav a{font-size:1.08rem}
+.wrap{padding:0 24px}
 </style>
 </head>
 <body>
-<header>
-  <a href="/">Home</a><a href="/admin/orders">Orders</a><a href="/admin/add-product">Add Product</a><a href="/admin/products">Products</a><a href="/admin/logout">Logout</a>
+<header class="top">
+  <div class="header-inner">
+    <a href="/" class="logo">Shopping<span>BD</span></a>
+    <nav class="menu"><a href="/">Home</a><a href="/admin/orders">Orders</a><a href="/admin/add-product">Add Product</a><a href="/admin/products">Products</a><a href="/admin/logout">Logout</a></nav>
+  </div>
 </header>
 <div class="wrap">
   <h1>All Products ({{ products|length }})</h1>
