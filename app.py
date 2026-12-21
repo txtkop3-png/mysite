@@ -474,8 +474,9 @@ ZOOM_JS = """<style>
 .zlens,.zpane{position:fixed;z-index:1000;border:1px solid #888}
 .zlens{pointer-events:none;background:radial-gradient(#fff 30%,transparent 35%) 0 0/4px 4px;opacity:.45}
 .zpane{background:#fff no-repeat;border-radius:8px;box-shadow:0 8px 30px rgba(0,0,0,.35);pointer-events:none}
-.zfull{position:fixed;inset:0;z-index:1000;background:#000;overflow:auto}
-.zfull img{width:250%;max-width:none;display:block}
+.zfull{position:fixed;inset:0;z-index:1001;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.zfull img{width:92vw;height:88vh;object-fit:contain}
+.zfull::after{content:"\\00d7";position:absolute;top:12px;right:22px;color:#fff;font-size:40px;line-height:1}
 </style>
 <script>
 (function () {
@@ -503,11 +504,11 @@ ZOOM_JS = """<style>
   }
   function open(e) {
     var t = e.target;
-    if (img || !big(t)) return;
+    if ((img && e.type !== "click") || !big(t)) return;
     var r = t.getBoundingClientRect();
     var size = Math.min(window.innerWidth - r.right - 24, window.innerHeight - 24, 520);
-    if (size < 220 || e.type === "click") {
-      if (e.type !== "click") return;   // phone or small window: tap opens full screen
+    if (e.type === "click") {
+      close();
       var box = document.createElement("div");
       box.className = "zfull";
       var copy = document.createElement("img");
@@ -516,6 +517,7 @@ ZOOM_JS = """<style>
       document.body.appendChild(box);
       return;
     }
+    if (size < 220) return;
     img = t;
     lens = document.createElement("div"); lens.className = "zlens";
     pane = document.createElement("div"); pane.className = "zpane";
@@ -526,12 +528,12 @@ ZOOM_JS = """<style>
   }
   document.addEventListener("mousemove", function (e) {
     // computer: resting the mouse on the picture is enough
-    if (window.matchMedia("(hover: hover)").matches) img ? move(e) : open(e);
+    if (window.matchMedia("(hover: hover)").matches) if (!document.querySelector(".zfull")) img ? move(e) : open(e);
   });
   document.addEventListener("click", function (e) {
     var full = e.target.closest(".zfull");
     if (full) return full.remove();
-    if (!img) open(e);
+    open(e);
   });
   window.addEventListener("scroll", close);
 })();
