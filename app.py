@@ -3,6 +3,7 @@ import os
 import secrets
 import sqlite3
 from datetime import datetime
+from markupsafe import Markup
 from flask import Flask, jsonify, render_template, request, session, redirect, url_for
 app = Flask(__name__)
 app.secret_key = "shoppingbd-secret-key-2026"
@@ -610,6 +611,53 @@ def category_dropdown(response):
     return response
 
 
+CRUMB_CSS = """<style>
+.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:22px 0 18px;padding:12px 18px;background:#fff;border:1px solid #e4e7ec;border-radius:12px;font-size:.95rem;font-weight:600}
+.crumbs a{color:#198754;text-decoration:none}
+.crumbs a:hover{text-decoration:underline}
+.crumbs i{color:#98a2b3;font-style:normal}
+.crumbs span{color:#667085}
+</style></head>"""
+
+
+def breadcrumb(*parts):
+    # parts are (text, link) pairs; the last one is the current page
+    out = []
+    for text, link in parts:
+        if link:
+            out.append(Markup('<a href="{}">{}</a>').format(link, text))
+        else:
+            out.append(Markup('<span aria-current="page">{}</span>').format(text))
+    return '<nav class="crumbs" aria-label="Breadcrumb">' + "<i>/</i>".join(out) + "</nav>"
+
+
+@app.after_request
+def product_breadcrumb(response):
+    if request.endpoint != "product_detail" or response.status_code != 200:
+        return response
+    conn = get_db()
+    row = conn.execute("SELECT name, category FROM products WHERE id=?", (request.view_args["pid"],)).fetchone()
+    conn.close()
+    cat = row["category"]
+    if cat in ("electronics", "fashion", "home", "beauty"):
+        middle = (cat.title(), "/category/" + cat)
+    else:
+        middle = ("General Essentials", "/#products")
+    crumbs = breadcrumb(("Home", "/"), middle, (row["name"], None))
+    # takes the place of the old "Back to All Products" link
+    move = """<script>
+(function () {
+  var nav = document.querySelector(".crumbs");
+  var back = Array.from(document.querySelectorAll("a")).find(function (a) { return a.textContent.indexOf("Back to All Products") > -1; });
+  if (back) back.replaceWith(nav);
+})();
+</script></body>"""
+    html = response.get_data(as_text=True).replace("</head>", CRUMB_CSS, 1)
+    html = html.replace("</header>", "</header>" + crumbs, 1).replace("</body>", move, 1)
+    response.set_data(html)
+    return response
+
+
 @app.route("/category/<cat>")
 def category_page(cat):
     labels = {"electronics": "Electronics", "fashion": "Fashion", "home": "Home", "beauty": "Beauty"}
@@ -623,6 +671,9 @@ def category_page(cat):
     html = render_template("index.html", products=products, search_query=label)
     html = html.replace('Search Results for "' + label + '"', label)
     html = html.replace('value="' + label + '"', 'value=""')
+    wrap = '<div class="wrap" id="products">'
+    html = html.replace(wrap, wrap + breadcrumb(("Home", "/"), (label, None)), 1)
+    html = html.replace("</head>", CRUMB_CSS, 1)
     return html.replace("<title>ShoppingBD — Home</title>", "<title>" + label + " — ShoppingBD</title>")
 
 
