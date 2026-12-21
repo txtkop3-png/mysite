@@ -583,13 +583,25 @@ CAT_MENU_JS = """<style>
     menu.appendChild(a);
   });
   document.body.appendChild(menu);
+  var timer;
+  function show() {
+    clearTimeout(timer);
+    var r = link.getBoundingClientRect();
+    menu.hidden = false;
+      menu.style.top = (r.bottom + 6) + "px";
+    menu.style.left = Math.max(8, Math.min(r.left, window.innerWidth - 205)) + "px";
+  }
+  function hideSoon() {   // short delay so the mouse can travel down to the list
+    timer = setTimeout(function () { menu.hidden = true; }, 250);
+  }
+  [link, menu].forEach(function (el) {
+    el.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") show(); });
+    el.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") hideSoon(); });
+  });
   document.addEventListener("click", function (e) {
-    if (link.contains(e.target)) {
+    if (link.contains(e.target)) {   // phones have no hover, so tap works too
       e.preventDefault();
-      var r = link.getBoundingClientRect();
-      menu.hidden = !menu.hidden;
-      menu.style.top = (r.bottom + 10) + "px";
-      menu.style.left = Math.max(8, Math.min(r.left, window.innerWidth - 205)) + "px";
+      show();
     } else if (!menu.contains(e.target)) {
       menu.hidden = true;
     }
