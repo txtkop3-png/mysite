@@ -272,6 +272,7 @@
   <button type="button" class="cat-btn" data-cat="fashion">Fashion</button>
   <button type="button" class="cat-btn" data-cat="home">Home</button>
   <button type="button" class="cat-btn" data-cat="beauty">Beauty</button>
+  <button type="button" class="cat-btn" data-cat="lifestyle">Lifestyle</button>
 </div>
 {% endif %}
 
@@ -289,7 +290,7 @@
              onerror="this.onerror=null; this.src='{{ url_for('static', filename=p.icon) }}'">
       </div>
       <div class="body">
-        <div class="cat">{{ p.category }}</div>
+        <div class="cat">{{ 'Lifestyle' if p.category == 'all' else p.category }}</div>
         <div class="name">{{ p.name }}</div>
         <div class="meta">
           <span class="price">৳{{ p.price }}</span>
@@ -461,7 +462,9 @@ document.querySelectorAll(".cat-btn").forEach(function(btn) {
     var cat = btn.dataset.cat;
     var cards = document.querySelectorAll("#grid .card");
     cards.forEach(function(card) {
-      if (cat === "all" || (card.dataset.cat || "").toLowerCase() === cat) {
+      var own = (card.dataset.cat || "").toLowerCase();
+      if (own === "all") own = "lifestyle";
+      if (cat === "all" || own === cat) {
         card.style.display = "";
       } else {
         card.style.display = "none";
