@@ -654,6 +654,20 @@ def product_breadcrumb(response):
   var nav = document.querySelector(".crumbs");
   var back = Array.from(document.querySelectorAll("a")).find(function (a) { return a.textContent.indexOf("Back to All Products") > -1; });
   if (back) back.replaceWith(nav);
+  // header edges follow the content below it
+  function align() {
+    var bar = document.querySelector("header .sbd-in");
+    if (!bar || !nav) return;
+    bar.style.cssText = "";
+    if (window.innerWidth <= 768) return;
+    var r = nav.getBoundingClientRect();
+    bar.style.maxWidth = "none";
+    bar.style.paddingLeft = r.left + "px";
+    bar.style.paddingRight = (document.documentElement.clientWidth - r.right) + "px";
+  }
+  window.addEventListener("load", align);
+  window.addEventListener("resize", align);
+  align();
 })();
 </script></body>"""
     html = response.get_data(as_text=True).replace("</head>", CRUMB_CSS, 1)
