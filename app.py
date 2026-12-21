@@ -857,6 +857,27 @@ def same_header_footer(response):
     return response
 
 
+SEARCH_TITLE_CSS = """<style>
+#toolbar{margin:28px 0 20px!important;padding:18px 22px!important;background:#fff;border:1px solid #e4e7ec!important;border-radius:14px;gap:12px}
+#heading small{display:block;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#667085}
+#heading strong{display:block;font-size:1.45rem;font-weight:800;line-height:1.3;overflow-wrap:anywhere}
+#count{background:#eef6f1;color:#157347;padding:6px 14px;border-radius:999px;font-weight:700;white-space:nowrap}
+</style></head>"""
+
+
+@app.after_request
+def search_title(response):
+    if not (request.path == "/" and request.args.get("q") and response.status_code == 200):
+        return response
+    html = response.get_data(as_text=True)
+    html = re.sub(r'<span id="heading">Search Results for "(.*?)"</span>',
+                  lambda m: '<span id="heading"><small>Search results for</small><strong>\u201c' + m.group(1) + '\u201d</strong></span>',
+                  html, count=1, flags=re.S)
+    html = re.sub(r'(id="count">)1 items<', r"\g<1>1 item<", html, count=1)
+    response.set_data(html.replace("</head>", SEARCH_TITLE_CSS, 1))
+    return response
+
+
 if __name__ == "__main__":
     os.makedirs("static/images/products", exist_ok=True)
     init_db()
