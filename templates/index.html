@@ -105,7 +105,8 @@
     .cart-header{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid var(--line);flex-shrink:0}
     .cart-header h3{font-size:1.15rem;font-weight:800}
     .cart-close{background:none;border:none;font-size:1.6rem;line-height:1;cursor:pointer;color:var(--muted)}
-    .cart-body{flex:1;overflow-y:auto;overflow-x:hidden;padding:16px 20px}
+    .cart-body{flex:1;overflow-y:auto;overflow-x:hidden;padding:16px 20px;scrollbar-width:none}
+    .cart-body::-webkit-scrollbar{display:none}
 
     .mini-item{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center;width:100%}
     .mini-item img{width:54px;height:54px;object-fit:contain;background:var(--bg);border-radius:8px;padding:6px;flex-shrink:0}
@@ -129,10 +130,11 @@
 
     .cart-footer .go-cart,
     .cart-footer .go-checkout {
-      display:block;
+      display:flex;
+      align-items:center;
+      justify-content:center;
       width:100%;
       box-sizing:border-box;
-      text-align:center;
       padding:14px 10px;
       border-radius:9px;
       font-size:1rem;
