@@ -842,7 +842,11 @@ def same_header_footer(response):
     if request.path.startswith("/admin") or response.status_code != 200 or response.mimetype != "text/html":
         return response
     html = response.get_data(as_text=True)
-    html = html.replace("</head>", SITE_CSS + "</head>", 1)
+    extra = SITE_CSS
+    if not (request.path in ("/", "/categories") or request.path.startswith(("/category/", "/product/"))):
+        # form pages (cart, checkout, tracking): narrower content, kept in the middle
+        extra += "<style>body > .wrap,body > .container,body > .cart-wrap,body > main{max-width:800px!important}</style>"
+    html = html.replace("</head>", extra + "</head>", 1)
     html, found = re.subn(r"<header\b.*?</header>", lambda m: SITE_HEADER, html, count=1, flags=re.S)
     if not found:
         html = re.sub(r"<body[^>]*>", lambda m: m.group(0) + SITE_HEADER, html, count=1)
