@@ -9,7 +9,7 @@
 body{font-family:system-ui,sans-serif;background:#f6f7f9;color:#1f242d}
 header{background:#1f242d;padding:14px 24px;display:flex;gap:16px;flex-wrap:wrap}
 header a{color:#fff;text-decoration:none;font-weight:600}
-.wrap{max-width:720px;margin:24px auto;padding:0 16px}
+.wrap{max-width:1240px;margin:24px auto;padding:0 16px}
 h1{margin-bottom:12px}
 .ok{background:#e3f4ea;padding:10px;border-radius:8px;margin-bottom:12px}
 input,textarea,select{width:100%;padding:9px;border:1px solid #d0d5dd;border-radius:8px;font:inherit}
@@ -18,6 +18,13 @@ summary{cursor:pointer;display:flex;gap:12px;align-items:center}
 summary img{width:52px;height:52px;object-fit:contain}
 label{display:block;font-weight:700;margin:10px 0 4px}
 button{margin-top:14px;width:100%;padding:11px;border:0;border-radius:8px;background:#198754;color:#fff;font-weight:700;cursor:pointer}
+.cats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.cats button{width:auto;margin:0;padding:8px 16px;border-radius:999px;background:#fff;color:#1f242d;border:1px solid #d0d5dd}
+.cats button.on{background:#198754;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:10px;margin-top:10px;align-items:start}
+.grid details{margin:0}
+.grid details[open]{grid-column:1/-1}
+.grid details[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -27,11 +34,17 @@ button{margin-top:14px;width:100%;padding:11px;border:0;border-radius:8px;backgr
 <div class="wrap">
   <h1>All Products ({{ products|length }})</h1>
   {% if request.args.get('saved') %}<p class="ok">Saved ✅</p>{% endif %}
-  <input type="search" placeholder="Search product..." oninput="var q=this.value.toLowerCase();document.querySelectorAll('details').forEach(function(d){d.hidden=!d.dataset.name.toLowerCase().includes(q)})">
+  <div class="cats">
+    {% for value, label in [('', 'All Categories'), ('electronics', 'Electronics'), ('fashion', 'Fashion'), ('home', 'Home'), ('beauty', 'Beauty'), ('all', 'General Essentials')] %}
+    <button type="button" data-cat="{{ value }}" {% if not value %}class="on"{% endif %}>{{ label }}</button>
+    {% endfor %}
+  </div>
+  <input type="search" id="search" placeholder="Search product...">
+  <div class="grid">
   {% for p in products %}
-  <details data-name="{{ p.name }}">
+  <details data-name="{{ p.name }}" data-cat="{{ p.category }}">
     <summary>
-      <img src="{{ url_for('static', filename=p.icon) }}" alt="">
+      <img src="{{ url_for('static', filename=p.icon.replace('.png', '.webp').replace('.jpg', '.webp').replace('.jpeg', '.webp')) }}" data-original="{{ url_for('static', filename=p.icon) }}" alt="" loading="lazy" onerror="this.onerror=null;this.src=this.dataset.original">
       <span><b>{{ p.name }}</b><br>৳{{ p.price }} · Stock: {{ p.stock }} · Edit ✏️</span>
     </summary>
     <form method="POST">
@@ -52,6 +65,24 @@ button{margin-top:14px;width:100%;padding:11px;border:0;border-radius:8px;backgr
     </form>
   </details>
   {% endfor %}
+  </div>
 </div>
+<script>
+var cat = "", search = document.getElementById("search");
+function filter() {
+  var q = search.value.toLowerCase();
+  document.querySelectorAll(".grid details").forEach(function (d) {
+    d.hidden = (cat && d.dataset.cat !== cat) || !d.dataset.name.toLowerCase().includes(q);
+  });
+}
+search.addEventListener("input", filter);
+document.querySelectorAll(".cats button").forEach(function (b) {
+  b.addEventListener("click", function () {
+    cat = b.dataset.cat;
+    document.querySelectorAll(".cats button").forEach(function (x) { x.classList.toggle("on", x === b); });
+    filter();
+  });
+});
+</script>
 </body>
 </html>
