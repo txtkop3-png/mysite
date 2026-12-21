@@ -470,6 +470,81 @@ def clickable_cart_items(response):
     return response
 
 
+ZOOM_JS = """<style>
+.zlens,.zpane{position:fixed;z-index:1000;border:1px solid #888}
+.zlens{pointer-events:none;background:radial-gradient(#fff 30%,transparent 35%) 0 0/4px 4px;opacity:.45}
+.zpane{background:#fff no-repeat;border-radius:8px;box-shadow:0 8px 30px rgba(0,0,0,.35);pointer-events:none}
+.zfull{position:fixed;inset:0;z-index:1000;background:#000;overflow:auto}
+.zfull img{width:250%;max-width:none;display:block}
+</style>
+<script>
+(function () {
+  var img, lens, pane;
+  function big(t) {
+    return t.tagName === "IMG" && t.offsetWidth >= 250 && !t.closest("a, [onclick], .mini-item, .cart-sidebar, .zfull");
+  }
+  function close() {
+    if (lens) { lens.remove(); pane.remove(); lens = pane = img = null; }
+  }
+  function move(e) {
+    if (!img) return;
+    var r = img.getBoundingClientRect();
+    // area the picture really covers inside its box (object-fit: contain)
+    var k = Math.min(r.width / img.naturalWidth, r.height / img.naturalHeight);
+    var w = img.naturalWidth * k, h = img.naturalHeight * k;
+    var x0 = r.left + (r.width - w) / 2, y0 = r.top + (r.height - h) / 2;
+    if (e.clientX < x0 || e.clientX > x0 + w || e.clientY < y0 || e.clientY > y0 + h) return close();
+    var size = pane.offsetWidth, zoom = 2.5, l = size / zoom;
+    var lx = Math.max(0, Math.min(e.clientX - x0 - l / 2, w - l));
+    var ly = Math.max(0, Math.min(e.clientY - y0 - l / 2, h - l));
+    lens.style.cssText = "left:" + (x0 + lx) + "px;top:" + (y0 + ly) + "px;width:" + Math.min(l, w) + "px;height:" + Math.min(l, h) + "px";
+    pane.style.backgroundSize = (w * zoom) + "px " + (h * zoom) + "px";
+    pane.style.backgroundPosition = (-lx * zoom) + "px " + (-ly * zoom) + "px";
+  }
+  function open(e) {
+    var t = e.target;
+    if (img || !big(t)) return;
+    var r = t.getBoundingClientRect();
+    var size = Math.min(window.innerWidth - r.right - 24, window.innerHeight - 24, 520);
+    if (size < 220 || e.type === "click") {
+      if (e.type !== "click") return;   // phone or small window: tap opens full screen
+      var box = document.createElement("div");
+      box.className = "zfull";
+      var copy = document.createElement("img");
+      copy.src = t.currentSrc || t.src;
+      box.appendChild(copy);
+      document.body.appendChild(box);
+      return;
+    }
+    img = t;
+    lens = document.createElement("div"); lens.className = "zlens";
+    pane = document.createElement("div"); pane.className = "zpane";
+    pane.style.cssText = "width:" + size + "px;height:" + size + "px;left:" + (r.right + 12) + "px;top:" + Math.max(12, Math.min(r.top, window.innerHeight - size - 12)) + "px";
+    pane.style.backgroundImage = "url('" + (t.currentSrc || t.src) + "')";
+    document.body.append(lens, pane);
+    move(e);
+  }
+  document.addEventListener("mousemove", function (e) {
+    // computer: resting the mouse on the picture is enough
+    if (window.matchMedia("(hover: hover)").matches) img ? move(e) : open(e);
+  });
+  document.addEventListener("click", function (e) {
+    var full = e.target.closest(".zfull");
+    if (full) return full.remove();
+    if (!img) open(e);
+  });
+  window.addEventListener("scroll", close);
+})();
+</script></body>"""
+
+
+@app.after_request
+def product_image_zoom(response):
+    if request.path.startswith("/product/") and response.status_code == 200 and response.mimetype == "text/html":
+        response.set_data(response.get_data(as_text=True).replace("</body>", ZOOM_JS, 1))
+    return response
+
+
 @app.route("/admin/logout")
 def admin_logout():
     session.pop("admin", None)
