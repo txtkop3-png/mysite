@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import secrets
 import sqlite3
 from datetime import datetime
@@ -569,7 +570,7 @@ CAT_MENU_JS = """<style>
   var menu = document.createElement("div");
   menu.className = "catdrop";
   menu.hidden = true;
-  [["all", "All Categories"], ["electronics", "Electronics"], ["fashion", "Fashion"], ["home", "Home & Living"], ["beauty", "Beauty"]].forEach(function (c) {
+  [["all", "All Categories"], ["electronics", "Electronics"], ["fashion", "Fashion"], ["home", "Home & Living"], ["beauty", "Beauty"], ["lifestyle", "Lifestyle"]].forEach(function (c) {
     var a = document.createElement("a");
     a.href = c[0] === "all" ? "/categories" : "/category/" + c[0];
     a.textContent = c[1];
@@ -645,7 +646,7 @@ def product_breadcrumb(response):
     if cat in ("electronics", "fashion", "home", "beauty"):
         middle = ("Home & Living" if cat == "home" else cat.title(), "/category/" + cat)
     else:
-        middle = ("General Essentials", "/#products")
+        middle = ("Lifestyle", "/category/lifestyle")
     crumbs = breadcrumb(("Home", "/"), middle, (row["name"], None))
     # takes the place of the old "Back to All Products" link
     move = """<script>
@@ -664,11 +665,11 @@ def product_breadcrumb(response):
 @app.route("/categories", defaults={"cat": "all"})
 @app.route("/category/<cat>")
 def category_page(cat):
-    labels = {"all": "All Categories", "electronics": "Electronics", "fashion": "Fashion", "home": "Home & Living", "beauty": "Beauty"}
+    labels = {"all": "All Categories", "electronics": "Electronics", "fashion": "Fashion", "home": "Home & Living", "beauty": "Beauty", "lifestyle": "Lifestyle"}
     if cat not in labels:
         return redirect(url_for("home"))
     conn = get_db()
-    products = [dict(r) for r in conn.execute("SELECT * FROM products WHERE category=? OR ?='all'", (cat, cat)).fetchall()]
+    products = [dict(r) for r in conn.execute("SELECT * FROM products WHERE category=? OR ?='all'", ("all" if cat == "lifestyle" else cat, cat)).fetchall()]
     conn.close()
     label = labels[cat]
     # search_query hides the carousel and category buttons on the home template
@@ -679,6 +680,17 @@ def category_page(cat):
     html = html.replace(wrap, wrap + breadcrumb(("Home", "/"), (label, None)), 1)
     html = html.replace("</head>", CRUMB_CSS, 1)
     return html.replace("<title>ShoppingBD — Home</title>", "<title>" + label + " — ShoppingBD</title>")
+
+
+@app.after_request
+def lifestyle_name(response):
+    # products saved as "all" are shown to people as "Lifestyle"
+    if response.status_code != 200 or response.mimetype != "text/html":
+        return response
+    html = response.get_data(as_text=True).replace("General Essentials", "Lifestyle")
+    html = re.sub(r'(Category:\s*(?:<[^>]+>\s*)*|class="cat">\s*)all\b', r"\1Lifestyle", html, flags=re.I)
+    response.set_data(html)
+    return response
 
 
 @app.route("/admin/logout")
