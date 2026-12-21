@@ -100,9 +100,9 @@
     /* ── Cart Sidebar ── */
     .cart-overlay{position:fixed;inset:0;background:rgba(15,23,42,.45);opacity:0;pointer-events:none;transition:.25s;z-index:150}
     .cart-overlay.open{opacity:1;pointer-events:auto}
-    .cart-sidebar{position:fixed;top:0;right:-420px;width:380px;max-width:90vw;height:100vh;background:var(--white);z-index:200;display:flex;flex-direction:column;transition:right .3s ease;box-shadow:-8px 0 30px rgba(0,0,0,.12)}
+    .cart-sidebar{position:fixed;top:0;right:-420px;width:380px;max-width:90vw;height:100vh;background:var(--white);z-index:200;display:flex;flex-direction:column;transition:right .3s ease;box-shadow:-8px 0 30px rgba(0,0,0,.12);overflow:hidden}
     .cart-sidebar.open{right:0}
-    .cart-header{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid var(--line)}
+    .cart-header{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid var(--line);flex-shrink:0}
     .cart-header h3{font-size:1.15rem;font-weight:800}
     .cart-close{background:none;border:none;font-size:1.6rem;line-height:1;cursor:pointer;color:var(--muted)}
     .cart-body{flex:1;overflow-y:auto;overflow-x:hidden;padding:16px 20px}
@@ -124,14 +124,12 @@
     .mini-remove:hover{background:#fecdca}
 
     .cart-empty{text-align:center;color:var(--muted);padding:40px 0;font-size:.95rem}
-    .cart-footer{padding:16px 20px;border-top:1px solid var(--line);background:var(--white);position:relative;z-index:10}
+    .cart-footer{padding:16px 20px;border-top:1px solid var(--line);background:var(--white);position:relative;z-index:10;flex-shrink:0}
     .cart-footer .total-row{display:flex;justify-content:space-between;font-weight:800;font-size:1.05rem;margin-bottom:12px}
 
     .cart-footer .go-cart,
     .cart-footer .go-checkout {
-      display:flex;
-      align-items:center;
-      justify-content:center;
+      display:block;
       width:100%;
       box-sizing:border-box;
       text-align:center;
@@ -143,7 +141,6 @@
       position:relative;
       z-index:11;
       pointer-events:auto;
-      -webkit-tap-highlight-color:transparent;
       text-decoration:none;
     }
     .cart-footer .go-cart{
@@ -163,7 +160,6 @@
 
     @media (max-width:1024px){ .grid{grid-template-columns:repeat(3,1fr)} }
 
-    /* ── মোবাইল ভিউ ── */
     @media (max-width:768px){
       .header-inner{padding:10px 12px;gap:8px;display:flex;flex-wrap:wrap;align-items:center}
       .logo{font-size:1.2rem;gap:6px;order:1;margin-right:auto}
