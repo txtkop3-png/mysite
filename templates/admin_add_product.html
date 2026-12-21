@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Product — Admin | ShoppingBD</title>
+  <style>
+    :root{--bg:#f6f7f9;--sand:#ffffff;--ink:#1f242d;--muted:#667085;--accent:#198754;--accent-h:#157347;--dark:#1f242d;--white:#fff;--line:#e4e7ec}
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+    a{text-decoration:none;color:inherit}
+    header{background:var(--dark);color:var(--white);padding:14px 24px}
+    .header-inner{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+    .logo{display:inline-flex;align-items:center;gap:8px;font-size:1.45rem;font-weight:800}
+    .logo-mark{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;background:var(--accent);color:var(--white)}
+    .logo-bd{color:#90e0b8}
+    nav.menu{display:flex;gap:16px;flex-wrap:wrap;margin-left:auto}
+    nav.menu a{font-size:.9rem;font-weight:600;color:rgba(255,255,255,.88)}
+    nav.menu a:hover{color:#90e0b8}
+
+    .wrap{max-width:720px;margin:28px auto;padding:0 24px}
+    .title{font-size:1.6rem;font-weight:800;margin-bottom:20px}
+    .form-card{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:24px;box-shadow:0 2px 8px rgba(16,24,40,.04)}
+    label{display:block;font-weight:700;margin-bottom:6px;margin-top:14px;font-size:.9rem}
+    label:first-child{margin-top:0}
+    input,textarea,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;font-family:inherit;font-size:.95rem;outline:none;background:#fafbfc}
+    input:focus,textarea:focus,select:focus{border-color:var(--accent);background:#fff}
+    .btn{width:100%;margin-top:20px;background:var(--accent);color:#fff;border:none;padding:13px;border-radius:10px;font-size:1rem;font-weight:800;cursor:pointer}
+    .btn:hover{background:var(--accent-h)}
+    .hint{font-size:.82rem;color:var(--muted);margin-top:4px}
+  </style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <a href="/" class="logo">
+      <span class="logo-mark">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <path d="M6 7h12l-1 12H7L6 7Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M9.5 7V5.5a2.5 2.5 0 0 1 5 0V7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="logo-text">Shopping<span class="logo-bd">BD</span></span>
+    </a>
+    <nav class="menu">
+      <a href="/">Home</a>
+      <a href="/admin/orders">Orders</a>
+      <a href="/admin/add-product">Add Product</a>
+      <a href="/admin/logout">Logout</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <h1 class="title">➕ Add New Product</h1>
+  <form class="form-card" method="POST">
+    <label>Product Name</label>
+    <input type="text" name="name" placeholder="e.g., Gaming Mouse" required>
+
+    <label>Price (৳)</label>
+    <input type="number" name="price" placeholder="e.g., 1500" required>
+
+    <label>Category</label>
+    <select name="category">
+      <option value="electronics">Electronics</option>
+      <option value="fashion">Fashion</option>
+      <option value="home">Home</option>
+      <option value="beauty">Beauty</option>
+      <option value="all">General Essentials</option>
+    </select>
+
+    <label>Image Filename (inside static/images/products/)</label>
+    <input type="text" name="icon" placeholder="e.g., gaming-mouse.webp" required>
+    <div class="hint">শুধু ফাইলের নাম দিন, যেমন gaming-mouse.webp। ফাইলটি static/images/products/ ফোল্ডারে রাখুন।</div>
+
+    <label>Description</label>
+    <textarea name="description" rows="4" placeholder="Product details..."></textarea>
+
+    <label>Stock</label>
+    <input type="number" name="stock" value="10" required>
+
+    <button type="submit" class="btn">Add Product ✅</button>
+  </form>
+</div>
+</body>
+</html>
