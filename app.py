@@ -755,6 +755,87 @@ def same_search_box(response):
     return response
 
 
+SITE_CSS = """<style>
+header.sbd{display:block!important;background:#1f242d!important;color:#fff;position:sticky;top:0;z-index:100;padding:0!important;margin:0!important;border:0;font-family:system-ui,-apple-system,sans-serif;line-height:1.5}
+header.sbd *,footer.sbd *{box-sizing:border-box;margin:0;padding:0}
+header.sbd a,footer.sbd a{text-decoration:none;color:inherit}
+header.sbd .sbd-in{max-width:1240px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header.sbd .sbd-logo{display:inline-flex;align-items:center;gap:8px;font-size:1.45rem;font-weight:800;letter-spacing:-.02em;color:#fff}
+header.sbd .logo-mark{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;background:#198754}
+header.sbd .logo-bd{color:#90e0b8}
+header.sbd nav.menu{display:flex;gap:16px;flex-wrap:wrap}
+header.sbd nav.menu a{font-size:.9rem;font-weight:600;color:rgba(255,255,255,.88)}
+header.sbd nav.menu a:hover{color:#90e0b8}
+header.sbd form{flex:1;min-width:200px;margin:0 16px 0 24px;display:flex;align-items:center;background:#fff;border:1px solid #e4e7ec;border-radius:12px;padding:3px 4px}
+header.sbd form input{flex:1;min-width:0;border:0;outline:0;background:transparent;padding:6px 10px;font:inherit;font-size:.85rem;color:#1f242d}
+header.sbd form button{background:#198754;color:#fff;border:0;border-radius:7px;padding:7px 14px;font-weight:700;cursor:pointer}
+header.sbd .sbd-cart{background:#fff;color:#1f242d;border:0;border-radius:9px;padding:8px 16px;font-weight:700;cursor:pointer}
+footer.sbd{display:block;background:#1f242d!important;color:#fff;padding:34px 24px 18px!important;margin:32px 0 0!important;font-family:system-ui,-apple-system,sans-serif;line-height:1.5;text-align:left}
+footer.sbd .f-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:22px;max-width:1200px;margin:0 auto}
+footer.sbd .f-col h3{font-size:1rem;margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid rgba(255,255,255,.15);color:#90e0b8}
+footer.sbd .f-col a,footer.sbd .f-col p{font-size:.88rem;display:block;margin-bottom:6px;color:rgba(255,255,255,.82)}
+footer.sbd .f-bottom{text-align:center;margin-top:22px;padding-top:12px;border-top:1px solid rgba(255,255,255,.14);font-size:.82rem;color:rgba(255,255,255,.65)}
+@media (max-width:768px){
+header.sbd .sbd-in{padding:10px 12px;gap:8px}
+header.sbd .sbd-logo{font-size:1.2rem;margin-right:auto}
+header.sbd nav.menu{order:2;gap:10px}
+header.sbd .sbd-cart{order:2;padding:6px 12px;font-size:.78rem}
+header.sbd form{order:3;flex:none;width:100%;margin:4px 0 0}
+}
+</style>"""
+SITE_HEADER = """<header class="sbd">
+  <div class="sbd-in">
+    <a href="/" class="logo sbd-logo" aria-label="ShoppingBD Home">
+      <span class="logo-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <path d="M6 7h12l-1 12H7L6 7Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M9.5 7V5.5a2.5 2.5 0 0 1 5 0V7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="logo-text">Shopping<span class="logo-bd">BD</span></span>
+    </a>
+    <nav class="menu"><a href="/">Home</a><a href="/categories">Categories</a><a href="/track">Track Order</a></nav>
+    <form action="/" method="get">
+      <input type="text" id="q" name="q" placeholder="Search products...">
+      <button type="submit">Search</button>
+    </form>
+    <button type="button" class="sbd-cart" onclick="typeof openCart === 'function' ? openCart() : location.href = '/cart'">Cart (<span id="cartCount">0</span>)</button>
+  </div>
+</header>
+<script>
+try {
+  document.getElementById("cartCount").textContent = JSON.parse(localStorage.getItem("cart") || "[]").reduce(function (s, i) { return s + (i.qty || 0); }, 0);
+  document.getElementById("q").value = new URLSearchParams(location.search).get("q") || "";
+} catch (e) {}
+</script>"""
+SITE_FOOTER = """<footer class="sbd">
+  <div class="f-grid">
+    <div class="f-col" id="about"><h3>About Us</h3><p>ShoppingBD is an online store offering everyday electronics, fashion, home, and beauty items at fair prices.</p></div>
+    <div class="f-col" id="contact"><h3>Contact Us</h3><a href="tel:+8801700000000">Phone: +880 1700-000000</a><a href="mailto:support@shopbd.com">Email: support@shopbd.com</a><p>Location: Dhaka, Bangladesh</p></div>
+    <div class="f-col" id="privacy"><h3>Privacy Policy</h3><p>We only collect your name, phone number, and delivery address to process and deliver your orders safely.</p></div>
+    <div class="f-col" id="refund"><h3>Refund Policy</h3><p>Damaged, defective, or wrong items can be reported within 3 days of delivery for replacement or refund.</p></div>
+  </div>
+  <div class="f-bottom">© 2026 ShoppingBD. All rights reserved.</div>
+</footer>"""
+
+
+@app.after_request
+def same_header_footer(response):
+    # every page except the admin panel shows the home page header and footer
+    if request.path.startswith("/admin") or response.status_code != 200 or response.mimetype != "text/html":
+        return response
+    html = response.get_data(as_text=True)
+    html = html.replace("</head>", SITE_CSS + "</head>", 1)
+    html, found = re.subn(r"<header\b.*?</header>", lambda m: SITE_HEADER, html, count=1, flags=re.S)
+    if not found:
+        html = re.sub(r"<body[^>]*>", lambda m: m.group(0) + SITE_HEADER, html, count=1)
+    html, found = re.subn(r"<footer\b.*?</footer>", lambda m: SITE_FOOTER, html, count=1, flags=re.S)
+    if not found:
+        html = html.replace("</body>", SITE_FOOTER + "</body>", 1)
+    response.set_data(html)
+    return response
+
+
 if __name__ == "__main__":
     os.makedirs("static/images/products", exist_ok=True)
     init_db()
