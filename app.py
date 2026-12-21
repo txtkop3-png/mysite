@@ -570,16 +570,8 @@ CAT_MENU_JS = """<style>
   menu.hidden = true;
   [["all", "All Categories"], ["electronics", "Electronics"], ["fashion", "Fashion"], ["home", "Home"], ["beauty", "Beauty"]].forEach(function (c) {
     var a = document.createElement("a");
-    a.href = "/?cat=" + c[0] + "#categories";
+    a.href = c[0] === "all" ? "/#products" : "/category/" + c[0];
     a.textContent = c[1];
-    a.addEventListener("click", function (e) {
-      var btn = document.querySelector('.cat-btn[data-cat="' + c[0] + '"]');
-      if (!btn) return;   // not the home page: follow the link
-      e.preventDefault();
-      btn.click();
-      menu.hidden = true;
-      document.getElementById("categories").scrollIntoView({behavior: "smooth"});
-    });
     menu.appendChild(a);
   });
   document.body.appendChild(menu);
@@ -607,10 +599,6 @@ CAT_MENU_JS = """<style>
     }
   });
   window.addEventListener("scroll", function () { menu.hidden = true; });
-  // arriving from another page with ?cat=...
-  var wanted = new URLSearchParams(location.search).get("cat");
-  var btn = wanted && Array.from(document.querySelectorAll(".cat-btn")).find(function (b) { return b.dataset.cat === wanted; });
-  if (btn) btn.click();
 })();
 </script></body>"""
 
@@ -620,6 +608,22 @@ def category_dropdown(response):
     if not request.path.startswith("/admin") and response.status_code == 200 and response.mimetype == "text/html":
         response.set_data(response.get_data(as_text=True).replace("</body>", CAT_MENU_JS, 1))
     return response
+
+
+@app.route("/category/<cat>")
+def category_page(cat):
+    labels = {"electronics": "Electronics", "fashion": "Fashion", "home": "Home", "beauty": "Beauty"}
+    if cat not in labels:
+        return redirect(url_for("home"))
+    conn = get_db()
+    products = [dict(r) for r in conn.execute("SELECT * FROM products WHERE category=?", (cat,)).fetchall()]
+    conn.close()
+    label = labels[cat]
+    # search_query hides the carousel and category buttons on the home template
+    html = render_template("index.html", products=products, search_query=label)
+    html = html.replace('Search Results for "' + label + '"', label)
+    html = html.replace('value="' + label + '"', 'value=""')
+    return html.replace("<title>ShoppingBD — Home</title>", "<title>" + label + " — ShoppingBD</title>")
 
 
 @app.route("/admin/logout")
