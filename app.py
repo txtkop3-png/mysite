@@ -447,14 +447,16 @@ def style_admin_header(response):
     return response
 
 
-CART_LINK_JS = """<style>.mini-item img,.mini-item .n{cursor:pointer}</style>
+CART_LINK_JS = """<style>.mini-item img,.mini-item .n,.cart-card img,.cart-card .name{cursor:pointer}
+.cart-card .name:hover{text-decoration:underline}</style>
 <script>
 document.addEventListener("click", function (e) {
-  var hit = e.target.closest(".mini-item img, .mini-item .n");
+  var hit = e.target.closest(".mini-item img, .mini-item .n, .cart-card img, .cart-card .name");
   if (!hit) return;
-  var rows = Array.from(document.querySelectorAll(".mini-item"));
+  var row = hit.closest(".mini-item, .cart-card");
+  var rows = Array.from(document.querySelectorAll(row.classList.contains("mini-item") ? ".mini-item" : ".cart-card"));
   var cart = JSON.parse(localStorage.getItem("cart") || "[]");
-  var item = cart[rows.indexOf(hit.closest(".mini-item"))];
+  var item = cart[rows.indexOf(row)];
   if (item) location.href = "/product/" + item.id;
 });
 </script></body>"""
@@ -462,7 +464,7 @@ document.addEventListener("click", function (e) {
 
 @app.after_request
 def clickable_cart_items(response):
-    if request.path.startswith("/product/") and response.status_code == 200 and response.mimetype == "text/html":
+    if (request.path == "/cart" or request.path.startswith("/product/")) and response.status_code == 200 and response.mimetype == "text/html":
         html = response.get_data(as_text=True)
         response.set_data(html.replace("</body>", CART_LINK_JS, 1))
     return response
