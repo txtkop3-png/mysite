@@ -740,6 +740,21 @@ def number_to_name():
             return redirect(url_for("product_detail", slug=slug))
 
 
+SEARCH_CSS = """<style>
+header .search-box{background:var(--white,#fff)!important;border:1px solid var(--line,#e4e7ec)!important;border-radius:12px!important;padding:3px 4px!important;overflow:hidden;display:flex;align-items:center}
+header .search-box input{background:transparent!important;border:none!important;outline:none;border-radius:8px!important;padding:6px 10px!important;color:var(--ink,#1f242d)}
+header .search-box button{border-radius:7px!important}
+</style></head>"""
+
+
+@app.after_request
+def same_search_box(response):
+    # every page gets the rounded search box of the home page
+    if response.status_code == 200 and response.mimetype == "text/html":
+        response.set_data(response.get_data(as_text=True).replace("</head>", SEARCH_CSS, 1))
+    return response
+
+
 if __name__ == "__main__":
     os.makedirs("static/images/products", exist_ok=True)
     init_db()
