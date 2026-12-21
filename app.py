@@ -565,13 +565,13 @@ CAT_MENU_JS = """<style>
     nav.insertBefore(link, nav.children[1] || null);
   }
   link.textContent = "Categories \\u25BE";
-  link.href = "#";
+  link.href = "/categories";
   var menu = document.createElement("div");
   menu.className = "catdrop";
   menu.hidden = true;
-  [["all", "All Categories"], ["electronics", "Electronics"], ["fashion", "Fashion"], ["home", "Home"], ["beauty", "Beauty"]].forEach(function (c) {
+  [["all", "All Categories"], ["electronics", "Electronics"], ["fashion", "Fashion"], ["home", "Home & Living"], ["beauty", "Beauty"]].forEach(function (c) {
     var a = document.createElement("a");
-    a.href = c[0] === "all" ? "/#products" : "/category/" + c[0];
+    a.href = c[0] === "all" ? "/categories" : "/category/" + c[0];
     a.textContent = c[1];
     menu.appendChild(a);
   });
@@ -591,9 +591,12 @@ CAT_MENU_JS = """<style>
     el.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") show(); });
     el.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") hideSoon(); });
   });
+  var pointer = "mouse";
+  link.addEventListener("pointerdown", function (e) { pointer = e.pointerType; });
   document.addEventListener("click", function (e) {
-    if (link.contains(e.target)) {   // phones have no hover, so tap works too
-      e.preventDefault();
+    if (link.contains(e.target)) {
+      if (pointer === "mouse") return;   // computer: open the Categories page
+      e.preventDefault();                // phone: a tap opens the list
       show();
     } else if (!menu.contains(e.target)) {
       menu.hidden = true;
@@ -640,7 +643,7 @@ def product_breadcrumb(response):
     conn.close()
     cat = row["category"]
     if cat in ("electronics", "fashion", "home", "beauty"):
-        middle = (cat.title(), "/category/" + cat)
+        middle = ("Home & Living" if cat == "home" else cat.title(), "/category/" + cat)
     else:
         middle = ("General Essentials", "/#products")
     crumbs = breadcrumb(("Home", "/"), middle, (row["name"], None))
@@ -658,13 +661,14 @@ def product_breadcrumb(response):
     return response
 
 
+@app.route("/categories", defaults={"cat": "all"})
 @app.route("/category/<cat>")
 def category_page(cat):
-    labels = {"electronics": "Electronics", "fashion": "Fashion", "home": "Home", "beauty": "Beauty"}
+    labels = {"all": "All Categories", "electronics": "Electronics", "fashion": "Fashion", "home": "Home & Living", "beauty": "Beauty"}
     if cat not in labels:
         return redirect(url_for("home"))
     conn = get_db()
-    products = [dict(r) for r in conn.execute("SELECT * FROM products WHERE category=?", (cat,)).fetchall()]
+    products = [dict(r) for r in conn.execute("SELECT * FROM products WHERE category=? OR ?='all'", (cat, cat)).fetchall()]
     conn.close()
     label = labels[cat]
     # search_query hides the carousel and category buttons on the home template
