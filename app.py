@@ -547,6 +547,69 @@ def product_image_zoom(response):
     return response
 
 
+CAT_MENU_JS = """<style>
+.catdrop{position:fixed;z-index:1100;background:#fff;border:1px solid #e4e7ec;border-radius:12px;padding:6px;min-width:190px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.catdrop a{display:block;padding:9px 14px;border-radius:8px;color:#1f242d;text-decoration:none;font:600 .92rem system-ui,sans-serif}
+.catdrop a:hover{background:#198754;color:#fff}
+.catdrop[hidden]{display:none}
+</style>
+<script>
+(function () {
+  var nav = document.querySelector("header nav");
+  if (!nav) return;
+  var link = Array.from(nav.querySelectorAll("a")).find(function (a) { return a.textContent.indexOf("Categories") > -1; });
+  if (!link) {   // pages without the link get one
+    link = document.createElement("a");
+    link.textContent = "Categories";
+    nav.insertBefore(link, nav.children[1] || null);
+  }
+  link.textContent = "Categories \\u25BE";
+  link.href = "#";
+  var menu = document.createElement("div");
+  menu.className = "catdrop";
+  menu.hidden = true;
+  [["all", "All Categories"], ["electronics", "Electronics"], ["fashion", "Fashion"], ["home", "Home"], ["beauty", "Beauty"]].forEach(function (c) {
+    var a = document.createElement("a");
+    a.href = "/?cat=" + c[0] + "#categories";
+    a.textContent = c[1];
+    a.addEventListener("click", function (e) {
+      var btn = document.querySelector('.cat-btn[data-cat="' + c[0] + '"]');
+      if (!btn) return;   // not the home page: follow the link
+      e.preventDefault();
+      btn.click();
+      menu.hidden = true;
+      document.getElementById("categories").scrollIntoView({behavior: "smooth"});
+    });
+    menu.appendChild(a);
+  });
+  document.body.appendChild(menu);
+  document.addEventListener("click", function (e) {
+    if (link.contains(e.target)) {
+      e.preventDefault();
+      var r = link.getBoundingClientRect();
+      menu.hidden = !menu.hidden;
+      menu.style.top = (r.bottom + 10) + "px";
+      menu.style.left = Math.max(8, Math.min(r.left, window.innerWidth - 205)) + "px";
+    } else if (!menu.contains(e.target)) {
+      menu.hidden = true;
+    }
+  });
+  window.addEventListener("scroll", function () { menu.hidden = true; });
+  // arriving from another page with ?cat=...
+  var wanted = new URLSearchParams(location.search).get("cat");
+  var btn = wanted && Array.from(document.querySelectorAll(".cat-btn")).find(function (b) { return b.dataset.cat === wanted; });
+  if (btn) btn.click();
+})();
+</script></body>"""
+
+
+@app.after_request
+def category_dropdown(response):
+    if not request.path.startswith("/admin") and response.status_code == 200 and response.mimetype == "text/html":
+        response.set_data(response.get_data(as_text=True).replace("</body>", CAT_MENU_JS, 1))
+    return response
+
+
 @app.route("/admin/logout")
 def admin_logout():
     session.pop("admin", None)
