@@ -412,13 +412,36 @@ def admin_products():
     return render_template("admin_products.html", products=products, csrf=token)
 
 
+ADMIN_HEADER_CSS = """<style>
+header{padding:16px 32px!important}
+header .header-inner{max-width:none!important;width:100%;margin:0!important}
+header .logo{font-size:1.65rem!important;font-weight:800}
+header nav.menu{margin-left:auto!important;gap:28px!important}
+header nav.menu a{font-size:1.08rem!important}
+header > .logo{margin-right:auto;color:#fff}
+header > nav.menu{display:flex;flex-wrap:wrap;align-items:center}
+@media (max-width:600px){
+header{padding:12px 14px!important}
+header nav.menu{margin-left:0!important;gap:14px!important}
+header nav.menu a{font-size:.92rem!important}
+}
+</style></head>"""
+
+
 @app.after_request
-def add_products_menu(response):
-    # adds the "Products" link next to "Add Product" on the admin pages
-    if request.path in ("/admin/orders", "/admin/add-product") and response.mimetype == "text/html":
+def style_admin_header(response):
+    # same full-width menu on the admin pages
+    pages = ("/admin/orders", "/admin/add-product", "/admin/products")
+    if request.path in pages and response.status_code == 200 and response.mimetype == "text/html":
         html = response.get_data(as_text=True)
-        html = html.replace(">Add Product</a>", '>Add Product</a> <a href="/admin/products">Products</a>', 1)
-        response.set_data(html)
+        if request.path != "/admin/products":
+            html = html.replace(">Add Product</a>", '>Add Product</a> <a href="/admin/products">Products</a>', 1)
+        elif '<header>' in html:
+            start = html.index('<header>') + len('<header>')
+            end = html.index('</header>')
+            html = (html[:start] + '<a href="/" class="logo" style="text-decoration:none">Shopping<span style="color:#90e0b8">BD</span></a>'
+                    + '<nav class="menu">' + html[start:end] + '</nav>' + html[end:])
+        response.set_data(html.replace("</head>", ADMIN_HEADER_CSS, 1))
     return response
 
 
