@@ -390,6 +390,41 @@ def admin_orders():
     return render_template("admin_orders.html", orders=orders)
 
 
+@app.route("/admin/add-product", methods=["GET", "POST"])
+def admin_add_product():
+    if not session.get("admin"):
+        return redirect(url_for("admin_login"))
+
+    if request.method == "POST":
+        name = (request.form.get("name") or "").strip()
+        price = request.form.get("price") or 0
+        category = (request.form.get("category") or "all").strip()
+        icon = (request.form.get("icon") or "").strip()
+        description = (request.form.get("description") or "").strip()
+        stock = request.form.get("stock") or 0
+
+        try:
+            price = int(price)
+        except Exception:
+            price = 0
+        try:
+            stock = int(stock)
+        except Exception:
+            stock = 0
+
+        if name and icon:
+            conn = get_db()
+            conn.execute(
+                "INSERT INTO products (name, price, category, icon, description, stock) VALUES (?, ?, ?, ?, ?, ?)",
+                (name, price, category, icon, description, stock),
+            )
+            conn.commit()
+            conn.close()
+            return redirect(url_for("admin_orders"))
+
+    return render_template("admin_add_product.html")
+
+
 @app.route("/admin/logout")
 def admin_logout():
     session.pop("admin", None)
