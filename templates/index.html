@@ -105,8 +105,7 @@
     .cart-header{display:flex;justify-content:space-between;align-items:center;padding:18px 20px;border-bottom:1px solid var(--line);flex-shrink:0}
     .cart-header h3{font-size:1.15rem;font-weight:800}
     .cart-close{background:none;border:none;font-size:1.6rem;line-height:1;cursor:pointer;color:var(--muted)}
-    .cart-body{flex:1;overflow-y:auto;overflow-x:hidden;padding:16px 20px;scrollbar-width:none}
-    .cart-body::-webkit-scrollbar{display:none}
+    .cart-body{flex:1;overflow-y:auto;overflow-x:hidden;padding:16px 20px}
 
     .mini-item{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center;width:100%}
     .mini-item img{width:54px;height:54px;object-fit:contain;background:var(--bg);border-radius:8px;padding:6px;flex-shrink:0}
@@ -128,13 +127,11 @@
     .cart-footer{padding:16px 20px;border-top:1px solid var(--line);background:var(--white);position:relative;z-index:10;flex-shrink:0}
     .cart-footer .total-row{display:flex;justify-content:space-between;font-weight:800;font-size:1.05rem;margin-bottom:12px}
 
-    .cart-footer .go-cart,
-    .cart-footer .go-checkout {
-      display:flex;
-      align-items:center;
-      justify-content:center;
+    .go-cart,.go-checkout{
+      display:block;
       width:100%;
       box-sizing:border-box;
+      text-align:center;
       padding:14px 10px;
       border-radius:9px;
       font-size:1rem;
@@ -145,20 +142,10 @@
       pointer-events:auto;
       text-decoration:none;
     }
-    .cart-footer .go-cart{
-      background:var(--accent);
-      color:#fff;
-      margin-bottom:8px;
-      border:none;
-    }
-    .cart-footer .go-cart:hover{background:var(--accent-h)}
-    .cart-footer .go-checkout{
-      background:#f6f7f9;
-      color:var(--ink);
-      border:1px solid var(--line);
-      font-weight:700;
-    }
-    .cart-footer .go-checkout:hover{background:#eef1f5}
+    .go-cart{background:var(--accent);color:#fff;margin-bottom:8px;border:none}
+    .go-cart:hover{background:var(--accent-h)}
+    .go-checkout{background:#f6f7f9;color:var(--ink);border:1px solid var(--line);font-weight:700}
+    .go-checkout:hover{background:#eef1f5}
 
     @media (max-width:1024px){ .grid{grid-template-columns:repeat(3,1fr)} }
 
