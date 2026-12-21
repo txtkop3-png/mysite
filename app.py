@@ -789,7 +789,10 @@ footer.sbd .f-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200
 footer.sbd .f-col h3{font-size:1rem;margin-bottom:8px;padding-bottom:5px;border-bottom:1px solid rgba(255,255,255,.15);color:#90e0b8}
 footer.sbd .f-col a,footer.sbd .f-col p{font-size:.88rem;display:block;margin-bottom:6px;color:rgba(255,255,255,.82)}
 footer.sbd .f-bottom{text-align:center;margin-top:22px;padding-top:12px;border-top:1px solid rgba(255,255,255,.14);font-size:.82rem;color:rgba(255,255,255,.65)}
+body > .wrap,body > .container,body > .cart-wrap,body > main{box-sizing:border-box!important;width:100%!important;max-width:1240px!important;margin-left:auto!important;margin-right:auto!important;padding-left:24px!important;padding-right:24px!important}
+footer.sbd .f-grid{max-width:1192px}
 @media (max-width:768px){
+body > .wrap,body > .container,body > .cart-wrap,body > main{padding-left:12px!important;padding-right:12px!important}
 header.sbd .sbd-in{padding:10px 12px;gap:8px}
 header.sbd .sbd-logo{font-size:1.2rem;margin-right:auto}
 header.sbd nav.menu{order:2;gap:10px}
