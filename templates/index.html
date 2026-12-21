@@ -112,6 +112,8 @@
     .mini-item img{width:54px;height:54px;object-fit:contain;background:var(--bg);border-radius:8px;padding:6px;flex-shrink:0}
     .mini-item-info{flex:1;min-width:0}
     .mini-item-info .n{font-weight:700;font-size:.9rem;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .mini-item-info a.n{display:block}
+    .mini-item-info a.n:hover{color:var(--accent);text-decoration:underline}
     .mini-item-info .p{color:var(--accent);font-weight:800;font-size:.88rem}
     .mini-qty{display:flex;align-items:center;gap:5px;margin-top:5px}
     .mini-qty button{width:24px;height:24px;border-radius:6px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:800;flex-shrink:0}
@@ -394,9 +396,9 @@ function renderMiniCart(){
     total += lineTotal;
     var imgSrc = "/static/" + (item.icon || "").replace(".png", ".webp").replace(".jpg", ".webp").replace(".jpeg", ".webp");
     html += `<div class="mini-item">
-      <img src="${imgSrc}" alt="${item.name}" onerror="this.src='/static/${item.icon}'">
+      <a href="/product/${item.id}"><img src="${imgSrc}" alt="${item.name}" onerror="this.onerror=null;this.src='/static/${item.icon}'"></a>
       <div class="mini-item-info">
-        <div class="n">${item.name}</div>
+        <a class="n" href="/product/${item.id}">${item.name}</a>
         <div class="p">৳${item.price}</div>
         <div class="mini-qty">
           <button onclick="miniQty(${idx},-1)">−</button>
