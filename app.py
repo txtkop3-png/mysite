@@ -475,7 +475,7 @@ ZOOM_JS = """<style>
 .zlens{pointer-events:none;background:radial-gradient(#fff 30%,transparent 35%) 0 0/4px 4px;opacity:.45}
 .zpane{background:#fff no-repeat;border-radius:8px;box-shadow:0 8px 30px rgba(0,0,0,.35);pointer-events:none}
 .zfull{position:fixed;inset:0;z-index:1001;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;cursor:pointer}
-.zfull img{width:92vw;height:88vh;object-fit:contain}
+.zfull img{width:min(520px,90vw);height:min(520px,70vh);object-fit:contain;background:#fff;border-radius:14px;padding:18px;box-sizing:border-box}
 .zfull::after{content:"\\00d7";position:absolute;top:12px;right:22px;color:#fff;font-size:40px;line-height:1}
 </style>
 <script>
