@@ -126,18 +126,38 @@
     .cart-empty{text-align:center;color:var(--muted);padding:40px 0;font-size:.95rem}
     .cart-footer{padding:16px 20px;border-top:1px solid var(--line);background:var(--white);position:relative;z-index:10}
     .cart-footer .total-row{display:flex;justify-content:space-between;font-weight:800;font-size:1.05rem;margin-bottom:12px}
-    
-    /* বাটনগুলো ফুল-ক্লিকেবল */
+
+    .cart-footer .go-cart,
+    .cart-footer .go-checkout {
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      width:100%;
+      box-sizing:border-box;
+      text-align:center;
+      padding:14px 10px;
+      border-radius:9px;
+      font-size:1rem;
+      font-weight:800;
+      cursor:pointer;
+      position:relative;
+      z-index:11;
+      pointer-events:auto;
+      -webkit-tap-highlight-color:transparent;
+      text-decoration:none;
+    }
     .cart-footer .go-cart{
-      display:block;width:100%;text-align:center;background:var(--accent);color:#fff;
-      padding:14px;border-radius:9px;font-weight:800;margin-bottom:8px;border:none;
-      cursor:pointer;font-size:1rem;position:relative;z-index:11;pointer-events:auto;
+      background:var(--accent);
+      color:#fff;
+      margin-bottom:8px;
+      border:none;
     }
     .cart-footer .go-cart:hover{background:var(--accent-h)}
     .cart-footer .go-checkout{
-      display:block;width:100%;text-align:center;background:#f6f7f9;color:var(--ink);
-      border:1px solid var(--line);padding:14px;border-radius:9px;font-weight:700;
-      cursor:pointer;font-size:1rem;position:relative;z-index:11;pointer-events:auto;
+      background:#f6f7f9;
+      color:var(--ink);
+      border:1px solid var(--line);
+      font-weight:700;
     }
     .cart-footer .go-checkout:hover{background:#eef1f5}
 
@@ -307,8 +327,8 @@
   <div class="cart-body" id="miniCartBody"></div>
   <div class="cart-footer" id="miniCartFooter" style="display:none;">
     <div class="total-row"><span>Total</span><span id="miniTotal">৳0</span></div>
-    <button type="button" class="go-cart" onclick="location.href='/cart'">View Full Cart</button>
-    <button type="button" class="go-checkout" onclick="location.href='/checkout'">Checkout →</button>
+    <a href="/cart" class="go-cart">View Full Cart</a>
+    <a href="/checkout" class="go-checkout">Checkout →</a>
   </div>
 </aside>
 
