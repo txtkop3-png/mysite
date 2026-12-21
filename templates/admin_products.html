@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Products — Admin | ShoppingBD</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:system-ui,sans-serif;background:#f6f7f9;color:#1f242d}
+header{background:#1f242d;padding:14px 24px;display:flex;gap:16px;flex-wrap:wrap}
+header a{color:#fff;text-decoration:none;font-weight:600}
+.wrap{max-width:720px;margin:24px auto;padding:0 16px}
+h1{margin-bottom:12px}
+.ok{background:#e3f4ea;padding:10px;border-radius:8px;margin-bottom:12px}
+input,textarea,select{width:100%;padding:9px;border:1px solid #d0d5dd;border-radius:8px;font:inherit}
+details{background:#fff;border:1px solid #e4e7ec;border-radius:12px;margin-top:10px;padding:12px}
+summary{cursor:pointer;display:flex;gap:12px;align-items:center}
+summary img{width:52px;height:52px;object-fit:contain}
+label{display:block;font-weight:700;margin:10px 0 4px}
+button{margin-top:14px;width:100%;padding:11px;border:0;border-radius:8px;background:#198754;color:#fff;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+  <a href="/">Home</a><a href="/admin/orders">Orders</a><a href="/admin/add-product">Add Product</a><a href="/admin/products">Products</a><a href="/admin/logout">Logout</a>
+</header>
+<div class="wrap">
+  <h1>All Products ({{ products|length }})</h1>
+  {% if request.args.get('saved') %}<p class="ok">Saved ✅</p>{% endif %}
+  <input type="search" placeholder="Search product..." oninput="var q=this.value.toLowerCase();document.querySelectorAll('details').forEach(function(d){d.hidden=!d.dataset.name.toLowerCase().includes(q)})">
+  {% for p in products %}
+  <details data-name="{{ p.name }}">
+    <summary>
+      <img src="{{ url_for('static', filename=p.icon) }}" alt="">
+      <span><b>{{ p.name }}</b><br>৳{{ p.price }} · Stock: {{ p.stock }} · Edit ✏️</span>
+    </summary>
+    <form method="POST">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="hidden" name="id" value="{{ p.id }}">
+      <label>Name</label><input name="name" value="{{ p.name }}" required>
+      <label>Price (৳)</label><input type="number" name="price" min="0" value="{{ p.price }}" required>
+      <label>Stock</label><input type="number" name="stock" min="0" value="{{ p.stock }}" required>
+      <label>Category</label>
+      <select name="category">
+        {% for c in ['electronics','fashion','home','beauty','all'] %}
+        <option value="{{ c }}" {% if p.category == c %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+      <label>Image path</label><input name="icon" value="{{ p.icon }}" required>
+      <label>Description</label><textarea name="description" rows="5">{{ p.description or '' }}</textarea>
+      <button type="submit">Save Changes</button>
+    </form>
+  </details>
+  {% endfor %}
+</div>
+</body>
+</html>
