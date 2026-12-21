@@ -38,11 +38,30 @@
     .qty-box span{min-width:26px;text-align:center;font-weight:700}
     .remove-btn{background:#fee4e2;color:#b42318;border:none;padding:8px 14px;border-radius:8px;font-weight:700;cursor:pointer;flex-shrink:0}
     .remove-btn:hover{background:#fecdca}
-    .summary{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:20px;margin-top:22px;max-width:420px;margin-left:auto}
-    .summary-row{display:flex;justify-content:space-between;margin-bottom:10px;font-size:.95rem;color:var(--muted);font-weight:600}
-    .summary-row.total{font-size:1.2rem;font-weight:800;color:var(--ink);border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
-    .checkout-btn{width:100%;margin-top:16px;background:var(--accent);color:var(--white);border:none;padding:12px;border-radius:10px;font-size:1rem;font-weight:800;cursor:pointer;transition:.2s}
+
+    /* সামারি বক্স: উপরের কার্ডের সমান চওড়া */
+    .summary{
+      background:var(--white);
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:24px;
+      margin-top:22px;
+      width:100%;
+      max-width:100%;
+      box-shadow:0 2px 8px rgba(16,24,40,.04);
+    }
+    .summary-row{display:flex;justify-content:space-between;margin-bottom:12px;font-size:1rem;color:var(--muted);font-weight:600}
+    .summary-row.total{
+      font-size:1.35rem;font-weight:800;color:var(--ink);
+      border-top:1px solid var(--line);padding-top:14px;margin-top:14px;
+    }
+    .checkout-btn{
+      width:100%;margin-top:18px;background:var(--accent);color:var(--white);
+      border:none;padding:16px;border-radius:12px;font-size:1.1rem;font-weight:800;
+      cursor:pointer;transition:.2s;
+    }
     .checkout-btn:hover{background:var(--accent-h)}
+
     .empty-cart{text-align:center;padding:60px 20px;color:var(--muted);font-size:1.05rem}
     .empty-cart a{display:inline-block;margin-top:14px;background:var(--accent);color:#fff;padding:10px 20px;border-radius:9px;font-weight:700}
 
@@ -65,7 +84,8 @@
       .cart-card{flex-wrap:wrap;gap:12px}
       .cart-card img{width:70px;height:70px}
       .remove-btn{width:100%}
-      .summary{max-width:100%}
+      .summary{padding:18px}
+      .checkout-btn{padding:14px;font-size:1rem}
     }
   </style>
 </head>
@@ -84,6 +104,7 @@
     <nav class="menu">
       <a href="/">Home</a>
       <a href="/#categories">Categories</a>
+      <a href="/track">Track Order</a>
     </nav>
     <div class="search-box">
       <input type="text" id="q" placeholder="Search products..." onkeydown="if(event.key==='Enter'){goSearch()}">
