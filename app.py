@@ -5,11 +5,12 @@ import secrets
 import sqlite3
 from datetime import datetime
 from markupsafe import Markup
+from werkzeug.security import check_password_hash, generate_password_hash
 from flask import Flask, jsonify, render_template, request, session, redirect, url_for
 app = Flask(__name__)
-app.secret_key = "shoppingbd-secret-key-2026"
+app.secret_key = os.environ.get("SECRET_KEY", "shoppingbd-secret-key-2026")
 DB = "database.db"
-ADMIN_PASSWORD = "admin123"
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "admin123")
 
 
 def desc(name, cat, l1, l2, l3, l4):
@@ -253,12 +254,49 @@ def admin_login():
     error = None
     if request.method == "POST":
         pw = request.form.get("password", "")
-        if pw == ADMIN_PASSWORD:
+        if admin_password_ok(pw):
             session["admin"] = True
             return redirect(url_for("admin_orders"))
         else:
             error = "Wrong password!"
     return render_template("admin_login.html", error=error)
+
+
+def admin_password_ok(pw):
+    # a password changed in the admin panel wins; otherwise the default one is used
+    conn = get_db()
+    conn.execute("CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT)")
+    row = conn.execute("SELECT value FROM settings WHERE key='admin_password_hash'").fetchone()
+    conn.close()
+    if row:
+        return check_password_hash(row["value"], pw)
+    return secrets.compare_digest(pw.encode(), ADMIN_PASSWORD.encode())
+
+
+@app.route("/admin/password", methods=["GET", "POST"])
+def admin_password():
+    if not session.get("admin"):
+        return redirect(url_for("admin_login"))
+    token = session.setdefault("csrf", secrets.token_hex(16))
+    message, ok = "", False
+    if request.method == "POST":
+        f = request.form
+        new = f.get("new", "")
+        if f.get("csrf") != token:
+            message = "Please try again."
+        elif not admin_password_ok(f.get("current", "")):
+            message = "Current password is wrong."
+        elif len(new) < 8:
+            message = "New password must be at least 8 characters."
+        elif new != f.get("confirm"):
+            message = "The two new passwords do not match."
+        else:
+            conn = get_db()
+            conn.execute("INSERT OR REPLACE INTO settings (key, value) VALUES ('admin_password_hash', ?)", (generate_password_hash(new),))
+            conn.commit()
+            conn.close()
+            message, ok = "Password changed ✅", True
+    return render_template("admin_password.html", message=message, ok=ok, csrf=token)
 
 
 @app.route("/admin/orders", methods=["GET", "POST"])
@@ -435,11 +473,11 @@ header nav.menu a{font-size:.92rem!important}
 @app.after_request
 def style_admin_header(response):
     # same menu on the admin pages, lined up with the content
-    pages = ("/admin/orders", "/admin/add-product", "/admin/products")
+    pages = ("/admin/orders", "/admin/add-product", "/admin/products", "/admin/password")
     if request.path in pages and response.status_code == 200 and response.mimetype == "text/html":
         html = response.get_data(as_text=True)
         if request.path != "/admin/products":
-            html = html.replace(">Add Product</a>", '>Add Product</a> <a href="/admin/products">Products</a>', 1)
+            html = html.replace(">Add Product</a>", '>Add Product</a> <a href="/admin/products">Products</a> <a href="/admin/password">Password</a>', 1)
         elif '<header>' in html:
             start = html.index('<header>') + len('<header>')
             end = html.index('</header>')
