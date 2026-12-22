@@ -843,6 +843,8 @@ def same_header_footer(response):
         return response
     html = response.get_data(as_text=True)
     html = html.replace("<span>Delivery</span>", "<span>Delivery (Steadfast)</span>")
+    # tracking result: courier line under the payment line
+    html = re.sub(r'(<div class="order-meta">Payment:[^<]*</div>)', r'\1\n<div class="order-meta">Delivery: Steadfast</div>', html)
     extra = SITE_CSS
     if not (request.path in ("/", "/categories") or request.path.startswith(("/category/", "/product/"))):
         # form pages (cart, checkout, tracking): narrower content, kept in the middle
