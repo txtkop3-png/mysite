@@ -472,7 +472,7 @@ header.adm nav a{font-size:.88rem}
 
 ADMIN_HEADER = """<header class="adm"><div class="adm-in">
 <a href="/" class="adm-logo"><span class="adm-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M6 7h12l-1 12H7L6 7Z" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M9.5 7V5.5a2.5 2.5 0 0 1 5 0V7" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></span><span>Shopping<b>BD</b></span></a>
-<nav><a href="/">Home</a><a href="/admin/orders">Orders</a><a href="/admin/add-product">Add Product</a><a href="/admin/products">Products</a><a href="/admin/password">Password</a><a href="/admin/logout">Logout</a></nav>
+<nav><a href="/">Home</a><a href="/admin/orders">Orders</a><a href="/admin/products">Products</a><a href="/admin/add-product">Add Product</a><a href="/admin/password">Password</a><a href="/admin/logout">Logout</a></nav>
 </div></header>"""
 
 
