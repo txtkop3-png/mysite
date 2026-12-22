@@ -468,14 +468,25 @@ header nav.menu a{font-size:.92rem!important}
 
 
 @app.after_request
+def admin_menu_links(response):
+    # every admin page gets the full menu: Orders, Add Product, Products, Password, Logout
+    if request.path.startswith("/admin") and request.path != "/admin/login" and response.status_code == 200 and response.mimetype == "text/html":
+        html = response.get_data(as_text=True)
+        if 'href="/admin/products"' not in html:
+            html = html.replace(">Add Product</a>", '>Add Product</a> <a href="/admin/products">Products</a>', 1)
+        if 'href="/admin/password"' not in html:
+            html = re.sub(r'(<a [^>]*href="/admin/logout"[^>]*>)', r'<a href="/admin/password">Password</a> \1', html, count=1)
+        response.set_data(html)
+    return response
+
+
+@app.after_request
 def style_admin_header(response):
     # same menu on the admin pages, lined up with the content
     pages = ("/admin/orders", "/admin/add-product", "/admin/products", "/admin/password")
     if request.path in pages and response.status_code == 200 and response.mimetype == "text/html":
         html = response.get_data(as_text=True)
-        if request.path != "/admin/products":
-            html = html.replace(">Add Product</a>", '>Add Product</a> <a href="/admin/products">Products</a> <a href="/admin/password">Password</a>', 1)
-        elif '<header>' in html:
+        if request.path == "/admin/products" and '<header>' in html:
             start = html.index('<header>') + len('<header>')
             end = html.index('</header>')
             html = (html[:start] + '<div class="header-inner"><a href="/" class="logo" style="text-decoration:none">Shopping<span style="color:#90e0b8">BD</span></a>'
