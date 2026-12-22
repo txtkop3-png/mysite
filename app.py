@@ -451,6 +451,8 @@ def admin_products():
 
 ADMIN_HEADER_CSS = """<style>
 html{overflow-y:scroll;scrollbar-gutter:stable}
+@view-transition{navigation:auto}
+header.adm{view-transition-name:site-header}
 body{margin:0!important}
 header.adm{display:block!important;position:sticky;top:0;z-index:100;background:#1f242d!important;margin:0!important;padding:0!important;border:0!important;font-family:system-ui,-apple-system,sans-serif;line-height:1.5}
 header.adm *{box-sizing:border-box;margin:0;padding:0}
@@ -825,6 +827,9 @@ def same_search_box(response):
 
 
 SITE_CSS = """<style>
+html{overflow-y:scroll;scrollbar-gutter:stable}
+@view-transition{navigation:auto}
+header.sbd{view-transition-name:site-header}
 header.sbd{display:block!important;background:#1f242d!important;color:#fff;position:sticky;top:0;z-index:100;padding:0!important;margin:0!important;border:0;font-family:system-ui,-apple-system,sans-serif;line-height:1.5}
 header.sbd *,footer.sbd *{box-sizing:border-box;margin:0;padding:0}
 header.sbd a,footer.sbd a{text-decoration:none;color:inherit}
@@ -866,7 +871,7 @@ SITE_HEADER = """<header class="sbd">
       </span>
       <span class="logo-text">Shopping<span class="logo-bd">BD</span></span>
     </a>
-    <nav class="menu"><a href="/">Home</a><a href="/categories">Categories</a><a href="/track">Track Order</a></nav>
+    <nav class="menu"><a href="/">Home</a><a href="/categories">Categories \u25BE</a><a href="/track">Track Order</a></nav>
     <form action="/" method="get">
       <input type="text" id="q" name="q" placeholder="Search products...">
       <button type="submit">Search</button>
