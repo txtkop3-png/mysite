@@ -288,6 +288,7 @@ def admin_password():
             message = "New password must be at least 8 characters."
         else:
             conn = get_db()
+            conn.execute("CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT)")
             conn.execute("INSERT OR REPLACE INTO settings (key, value) VALUES ('admin_password_hash', ?)", (generate_password_hash(new),))
             conn.commit()
             conn.close()
