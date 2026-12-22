@@ -504,6 +504,21 @@ def style_admin_header(response):
     response.set_data(html.replace("</head>", ADMIN_HEADER_CSS, 1))
     return response
 
+CART_LINK_JS = """<style>.mini-item img,.mini-item .n,.cart-card img,.cart-card .name{cursor:pointer}
+.cart-card .name:hover{text-decoration:underline}</style>
+<script>
+document.addEventListener("click", function (e) {
+  var hit = e.target.closest(".mini-item img, .mini-item .n, .cart-card img, .cart-card .name");
+  if (!hit) return;
+  var row = hit.closest(".mini-item, .cart-card");
+  var rows = Array.from(document.querySelectorAll(row.classList.contains("mini-item") ? ".mini-item" : ".cart-card"));
+  var cart = JSON.parse(localStorage.getItem("cart") || "[]");
+  var item = cart[rows.indexOf(row)];
+  if (item) location.href = "/product/" + item.id;
+});
+</script></body>"""
+
+
 @app.after_request
 def clickable_cart_items(response):
     if (request.path == "/cart" or request.path.startswith("/product/")) and response.status_code == 200 and response.mimetype == "text/html":
