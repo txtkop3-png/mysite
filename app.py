@@ -450,21 +450,30 @@ def admin_products():
 
 
 ADMIN_HEADER_CSS = """<style>
-header{display:block!important;padding:16px 0!important}
-body > .wrap{padding-left:24px!important;padding-right:24px!important}
-header .header-inner{max-width:1240px!important;width:100%;margin:0 auto!important;padding:0 24px!important;display:flex;flex-wrap:wrap;align-items:center;gap:16px}
-header .logo{font-size:1.65rem!important;font-weight:800}
-header nav.menu{margin-left:auto!important;gap:28px!important}
-header nav.menu a{font-size:1.08rem!important}
-header .logo{color:#fff}
-header nav.menu{display:flex;flex-wrap:wrap;align-items:center}
-@media (max-width:600px){
-header{padding:12px 0!important}
-header .header-inner{padding:0 14px!important}
-header nav.menu{margin-left:0!important;gap:14px!important}
-header nav.menu a{font-size:.92rem!important}
+html{overflow-y:scroll;scrollbar-gutter:stable}
+body{margin:0!important}
+header.adm{display:block!important;position:sticky;top:0;z-index:100;background:#1f242d!important;margin:0!important;padding:0!important;border:0!important;font-family:system-ui,-apple-system,sans-serif;line-height:1.5}
+header.adm *{box-sizing:border-box;margin:0;padding:0}
+header.adm a{text-decoration:none;color:#fff}
+header.adm .adm-in{max-width:1240px;margin:0 auto;padding:0 24px;height:68px;display:flex;align-items:center;gap:16px;overflow:hidden}
+header.adm .adm-logo{display:inline-flex;align-items:center;gap:8px;font-size:1.45rem;font-weight:800;letter-spacing:-.02em;margin-right:auto;white-space:nowrap}
+header.adm .adm-mark{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;background:#198754;flex-shrink:0}
+header.adm .adm-logo b{color:#90e0b8;font-weight:800}
+header.adm nav{display:flex;align-items:center;gap:26px;white-space:nowrap}
+header.adm nav a{font-size:1rem;font-weight:600;color:rgba(255,255,255,.88)}
+header.adm nav a:hover,header.adm nav a.on{color:#90e0b8}
+@media (max-width:760px){
+header.adm .adm-in{padding:0 12px;gap:10px;overflow-x:auto}
+header.adm .adm-logo{font-size:1.15rem}
+header.adm nav{gap:14px}
+header.adm nav a{font-size:.88rem}
 }
 </style></head>"""
+
+ADMIN_HEADER = """<header class="adm"><div class="adm-in">
+<a href="/" class="adm-logo"><span class="adm-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M6 7h12l-1 12H7L6 7Z" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M9.5 7V5.5a2.5 2.5 0 0 1 5 0V7" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></span><span>Shopping<b>BD</b></span></a>
+<nav><a href="/">Home</a><a href="/admin/orders">Orders</a><a href="/admin/add-product">Add Product</a><a href="/admin/products">Products</a><a href="/admin/password">Password</a><a href="/admin/logout">Logout</a></nav>
+</div></header>"""
 
 
 @app.after_request
@@ -482,33 +491,18 @@ def admin_menu_links(response):
 
 @app.after_request
 def style_admin_header(response):
-    # same menu on the admin pages, lined up with the content
-    pages = ("/admin/orders", "/admin/add-product", "/admin/products", "/admin/password")
-    if request.path in pages and response.status_code == 200 and response.mimetype == "text/html":
-        html = response.get_data(as_text=True)
-        if request.path == "/admin/products" and '<header>' in html:
-            start = html.index('<header>') + len('<header>')
-            end = html.index('</header>')
-            html = (html[:start] + '<div class="header-inner"><a href="/" class="logo" style="text-decoration:none">Shopping<span style="color:#90e0b8">BD</span></a>'
-                    + '<nav class="menu">' + html[start:end] + '</nav></div>' + html[end:])
-        response.set_data(html.replace("</head>", ADMIN_HEADER_CSS, 1))
+    # one identical header on every admin page (the login page is left alone)
+    if not request.path.startswith("/admin") or request.path == "/admin/login":
+        return response
+    if response.status_code != 200 or response.mimetype != "text/html":
+        return response
+    html = response.get_data(as_text=True)
+    header = ADMIN_HEADER.replace('href="%s"' % request.path, 'href="%s" class="on"' % request.path, 1)
+    html, found = re.subn(r"<header\b.*?</header>", lambda m: header, html, count=1, flags=re.S)
+    if not found:
+        html = re.sub(r"<body[^>]*>", lambda m: m.group(0) + header, html, count=1)
+    response.set_data(html.replace("</head>", ADMIN_HEADER_CSS, 1))
     return response
-
-
-CART_LINK_JS = """<style>.mini-item img,.mini-item .n,.cart-card img,.cart-card .name{cursor:pointer}
-.cart-card .name:hover{text-decoration:underline}</style>
-<script>
-document.addEventListener("click", function (e) {
-  var hit = e.target.closest(".mini-item img, .mini-item .n, .cart-card img, .cart-card .name");
-  if (!hit) return;
-  var row = hit.closest(".mini-item, .cart-card");
-  var rows = Array.from(document.querySelectorAll(row.classList.contains("mini-item") ? ".mini-item" : ".cart-card"));
-  var cart = JSON.parse(localStorage.getItem("cart") || "[]");
-  var item = cart[rows.indexOf(row)];
-  if (item) location.href = "/product/" + item.id;
-});
-</script></body>"""
-
 
 @app.after_request
 def clickable_cart_items(response):
