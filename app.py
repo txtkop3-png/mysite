@@ -284,12 +284,8 @@ def admin_password():
         new = f.get("new", "")
         if f.get("csrf") != token:
             message = "Please try again."
-        elif not admin_password_ok(f.get("current", "")):
-            message = "Current password is wrong."
         elif len(new) < 8:
             message = "New password must be at least 8 characters."
-        elif new != f.get("confirm"):
-            message = "The two new passwords do not match."
         else:
             conn = get_db()
             conn.execute("INSERT OR REPLACE INTO settings (key, value) VALUES ('admin_password_hash', ?)", (generate_password_hash(new),))
