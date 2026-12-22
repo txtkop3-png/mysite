@@ -453,6 +453,7 @@ ADMIN_HEADER_CSS = """<style>
 html{overflow-y:scroll;scrollbar-gutter:stable}
 @view-transition{navigation:auto}
 header.adm{view-transition-name:site-header}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.1s}
 body{margin:0!important}
 header.adm{display:block!important;position:sticky;top:0;z-index:100;background:#1f242d!important;margin:0!important;padding:0!important;border:0!important;font-family:system-ui,-apple-system,sans-serif;line-height:1.5}
 header.adm *{box-sizing:border-box;margin:0;padding:0}
@@ -503,7 +504,7 @@ def style_admin_header(response):
     html, found = re.subn(r"<header\b.*?</header>", lambda m: header, html, count=1, flags=re.S)
     if not found:
         html = re.sub(r"<body[^>]*>", lambda m: m.group(0) + header, html, count=1)
-    response.set_data(html.replace("</head>", ADMIN_HEADER_CSS, 1))
+    response.set_data(html.replace("</head>", ADMIN_HEADER_CSS + SPEED_RULES, 1))
     return response
 
 CART_LINK_JS = """<style>.mini-item img,.mini-item .n,.cart-card img,.cart-card .name{cursor:pointer}
@@ -826,10 +827,14 @@ def same_search_box(response):
     return response
 
 
+# every link except Logout loads in the background when the mouse is over it
+SPEED_RULES = '<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/admin/logout*","/logout*"]}}]},"eagerness":"moderate"}]}</script>'
+
 SITE_CSS = """<style>
 html{overflow-y:scroll;scrollbar-gutter:stable}
 @view-transition{navigation:auto}
 header.sbd{view-transition-name:site-header}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.1s}
 header.sbd{display:block!important;background:#1f242d!important;color:#fff;position:sticky;top:0;z-index:100;padding:0!important;margin:0!important;border:0;font-family:system-ui,-apple-system,sans-serif;line-height:1.5}
 header.sbd *,footer.sbd *{box-sizing:border-box;margin:0;padding:0}
 header.sbd a,footer.sbd a{text-decoration:none;color:inherit}
@@ -905,7 +910,8 @@ def same_header_footer(response):
     html = html.replace("<span>Delivery</span>", "<span>Delivery (Steadfast)</span>")
     # tracking result: courier line under the payment line
     html = re.sub(r'(<div class="order-meta">Payment:[^<]*</div>)', r'\1\n<div class="order-meta">Delivery: Home Delivery via Steadfast Courier</div>', html)
-    extra = SITE_CSS
+    # pages load in the background as soon as the mouse is over a link (Chrome / Edge)
+    extra = SITE_CSS + SPEED_RULES
     if not (request.path in ("/", "/categories") or request.path.startswith(("/category/", "/product/"))):
         # form pages (cart, checkout, tracking): narrower content, kept in the middle
         extra += "<style>body > .wrap,body > .container,body > .cart-wrap,body > main{max-width:800px!important}</style>"
