@@ -451,9 +451,6 @@ def admin_products():
 
 ADMIN_HEADER_CSS = """<style>
 html{overflow-y:scroll;scrollbar-gutter:stable}
-@view-transition{navigation:auto}
-header.adm{view-transition-name:site-header}
-::view-transition-old(root),::view-transition-new(root){animation-duration:.1s}
 body{margin:0!important}
 header.adm{display:block!important;position:sticky;top:0;z-index:100;background:#1f242d!important;margin:0!important;padding:0!important;border:0!important;font-family:system-ui,-apple-system,sans-serif;line-height:1.5}
 header.adm *{box-sizing:border-box;margin:0;padding:0}
@@ -832,9 +829,6 @@ SPEED_RULES = '<script type="speculationrules">{"prerender":[{"where":{"and":[{"
 
 SITE_CSS = """<style>
 html{overflow-y:scroll;scrollbar-gutter:stable}
-@view-transition{navigation:auto}
-header.sbd{view-transition-name:site-header}
-::view-transition-old(root),::view-transition-new(root){animation-duration:.1s}
 header.sbd{display:block!important;background:#1f242d!important;color:#fff;position:sticky;top:0;z-index:100;padding:0!important;margin:0!important;border:0;font-family:system-ui,-apple-system,sans-serif;line-height:1.5}
 header.sbd *,footer.sbd *{box-sizing:border-box;margin:0;padding:0}
 header.sbd a,footer.sbd a{text-decoration:none;color:inherit}
@@ -901,6 +895,36 @@ SITE_FOOTER = """<footer class="sbd">
 </footer>"""
 
 
+IMG_FADE = """<style>.thumb img{opacity:0;transition:opacity .18s ease}.thumb img.sbd-ok{opacity:1}</style>
+<script>
+(function () {
+  function show(img) { img.classList.add("sbd-ok"); }
+  document.querySelectorAll(".thumb img").forEach(function (img) {
+    if (img.complete) show(img);
+    else { img.addEventListener("load", function () { show(img); }); img.addEventListener("error", function () { show(img); }); }
+  });
+  setTimeout(function () { document.querySelectorAll(".thumb img").forEach(show); }, 1500);
+})();
+</script></body>"""
+
+
+def smooth_product_images(html):
+    # 1) a .webp that does not exist goes straight to the .png (no failed request, no second load)
+    def pick(m):
+        webp = os.path.join(app.static_folder, m.group(1)[len("/static/"):])
+        return m.group(0) if os.path.exists(webp) else '<img src="' + m.group(3) + '"' + m.group(2)
+    html = re.sub(r'<img src="(/static/[^"]+\.webp)"([^>]*?)onerror="this\.onerror=null;\s*this\.src=\'([^\']+)\'"', pick, html, flags=re.S)
+    # 2) the first row of pictures loads right away; later ones stay lazy
+    count = 0
+    def eager(m):
+        nonlocal count
+        count += 1
+        return m.group(0) if count > 8 else m.group(0).replace('loading="lazy"', 'loading="eager" decoding="async"')
+    html = re.sub(r'<div class="thumb">\s*<img[^>]*>', eager, html)
+    # 3) pictures fade in instead of popping in
+    return html.replace("</body>", IMG_FADE, 1)
+
+
 @app.after_request
 def same_header_footer(response):
     # every page except the admin panel shows the home page header and footer
@@ -917,6 +941,8 @@ def same_header_footer(response):
         if first:
             html = html.replace('<div class="slide active"><img ', '<div class="slide active"><img fetchpriority="high" decoding="async" ', 1)
             html = html.replace("</head>", '<link rel="preload" as="image" href="' + first.group(1) + '" fetchpriority="high"></head>', 1)
+    if 'class="thumb"' in html:
+        html = smooth_product_images(html)
     extra = SITE_CSS + SPEED_RULES + "<style>.carousel,.carousel .slide img{background:#e6eaf0}</style>"
     if not (request.path in ("/", "/categories") or request.path.startswith(("/category/", "/product/"))):
         # form pages (cart, checkout, tracking): narrower content, kept in the middle
