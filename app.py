@@ -911,7 +911,13 @@ def same_header_footer(response):
     # tracking result: courier line under the payment line
     html = re.sub(r'(<div class="order-meta">Payment:[^<]*</div>)', r'\1\n<div class="order-meta">Delivery: Home Delivery via Steadfast Courier</div>', html)
     # pages load in the background as soon as the mouse is over a link (Chrome / Edge)
-    extra = SITE_CSS + SPEED_RULES
+    if request.path == "/":
+        # home page banner: first picture loads first, and its box has a soft colour meanwhile
+        first = re.search(r'<div class="slide active"><img src="([^"]+)"', html)
+        if first:
+            html = html.replace('<div class="slide active"><img ', '<div class="slide active"><img fetchpriority="high" decoding="async" ', 1)
+            html = html.replace("</head>", '<link rel="preload" as="image" href="' + first.group(1) + '" fetchpriority="high"></head>', 1)
+    extra = SITE_CSS + SPEED_RULES + "<style>.carousel,.carousel .slide img{background:#e6eaf0}</style>"
     if not (request.path in ("/", "/categories") or request.path.startswith(("/category/", "/product/"))):
         # form pages (cart, checkout, tracking): narrower content, kept in the middle
         extra += "<style>body > .wrap,body > .container,body > .cart-wrap,body > main{max-width:800px!important}</style>"
