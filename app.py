@@ -842,6 +842,7 @@ def same_header_footer(response):
     if request.path.startswith("/admin") or response.status_code != 200 or response.mimetype != "text/html":
         return response
     html = response.get_data(as_text=True)
+    html = html.replace("<span>Delivery</span>", "<span>Delivery (Steadfast)</span>")
     extra = SITE_CSS
     if not (request.path in ("/", "/categories") or request.path.startswith(("/category/", "/product/"))):
         # form pages (cart, checkout, tracking): narrower content, kept in the middle
