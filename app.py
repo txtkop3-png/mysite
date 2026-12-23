@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import re
@@ -620,11 +621,13 @@ CAT_MENU_JS = """<style>
     link.textContent = "Categories";
     nav.insertBefore(link, nav.children[1] || null);
   }
-  link.textContent = "Categories \\u25BE";
-  link.href = "/categories";
   var menu = document.createElement("div");
   menu.className = "catdrop";
   menu.hidden = true;
+  var built = false;
+  function build() {
+  if (built) return;
+  built = true;
   [["all", "All Categories"], ["electronics", "Electronics"], ["fashion", "Fashion"], ["home", "Home & Living"], ["beauty", "Beauty"], ["lifestyle", "Lifestyle"]].forEach(function (c) {
     var a = document.createElement("a");
     a.href = c[0] === "all" ? "/categories" : "/category/" + c[0];
@@ -632,8 +635,10 @@ CAT_MENU_JS = """<style>
     menu.appendChild(a);
   });
   document.body.appendChild(menu);
+  }
   var timer;
   function show() {
+    build();
     clearTimeout(timer);
     var r = link.getBoundingClientRect();
     menu.hidden = false;
@@ -892,6 +897,17 @@ SITE_FOOTER = """<footer class="sbd">
 </footer>"""
 
 
+SITE_CSS_TEXT = re.sub(r"</?style>", "", SITE_CSS)
+SITE_CSS_VERSION = hashlib.md5(SITE_CSS_TEXT.encode()).hexdigest()[:8]
+
+
+@app.route("/sbd.css")
+def site_stylesheet():
+    resp = app.response_class(SITE_CSS_TEXT, mimetype="text/css")
+    resp.headers["Cache-Control"] = "public, max-age=2592000"   # the link has ?v=..., so a change loads at once
+    return resp
+
+
 @app.after_request
 def same_header_footer(response):
     # every page except the admin panel shows the home page header and footer
@@ -902,7 +918,7 @@ def same_header_footer(response):
     # tracking result: courier line under the payment line
     html = re.sub(r'(<div class="order-meta">Payment:[^<]*</div>)', r'\1\n<div class="order-meta">Delivery: Home Delivery via Steadfast Courier</div>', html)
     # pages load in the background as soon as the mouse is over a link (Chrome / Edge)
-    extra = SITE_CSS
+    extra = '<link rel="stylesheet" href="/sbd.css?v=%s">' % SITE_CSS_VERSION
     if not (request.path in ("/", "/categories") or request.path.startswith(("/category/", "/product/"))):
         # form pages (cart, checkout, tracking): narrower content, kept in the middle
         extra += "<style>body > .wrap,body > .container,body > .cart-wrap,body > main{max-width:800px!important}</style>"
