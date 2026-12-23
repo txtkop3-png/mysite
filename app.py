@@ -825,7 +825,6 @@ def same_search_box(response):
 
 
 SITE_CSS = """<style>
-:root{color-scheme:only light}
 html{overflow-y:scroll;scrollbar-gutter:stable}
 header.sbd{display:block!important;background:#1f242d!important;color:#fff;position:sticky;top:0;z-index:100;padding:0!important;margin:0!important;border:0;font-family:system-ui,-apple-system,sans-serif;line-height:1.5}
 header.sbd *,footer.sbd *{box-sizing:border-box;margin:0;padding:0}
@@ -903,8 +902,6 @@ def same_header_footer(response):
     # tracking result: courier line under the payment line
     html = re.sub(r'(<div class="order-meta">Payment:[^<]*</div>)', r'\1\n<div class="order-meta">Delivery: Home Delivery via Steadfast Courier</div>', html)
     # pages load in the background as soon as the mouse is over a link (Chrome / Edge)
-    # tells Chrome auto-dark and Dark Reader to leave the page alone, so colours do not change while it loads
-    html = re.sub(r"<head[^>]*>", lambda m: m.group(0) + '<meta name="color-scheme" content="only light"><meta name="darkreader-lock">', html, count=1)
     extra = SITE_CSS
     if not (request.path in ("/", "/categories") or request.path.startswith(("/category/", "/product/"))):
         # form pages (cart, checkout, tracking): narrower content, kept in the middle
