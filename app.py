@@ -501,7 +501,7 @@ def style_admin_header(response):
     html, found = re.subn(r"<header\b.*?</header>", lambda m: header, html, count=1, flags=re.S)
     if not found:
         html = re.sub(r"<body[^>]*>", lambda m: m.group(0) + header, html, count=1)
-    response.set_data(html.replace("</head>", ADMIN_HEADER_CSS + SPEED_RULES, 1))
+    response.set_data(html.replace("</head>", ADMIN_HEADER_CSS, 1))
     return response
 
 CART_LINK_JS = """<style>.mini-item img,.mini-item .n,.cart-card img,.cart-card .name{cursor:pointer}
@@ -824,9 +824,6 @@ def same_search_box(response):
     return response
 
 
-# every link except Logout loads in the background when the mouse is over it
-SPEED_RULES = '<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/admin/logout*","/logout*"]}}]},"eagerness":"moderate"}]}</script>'
-
 SITE_CSS = """<style>
 html{overflow-y:scroll;scrollbar-gutter:stable}
 header.sbd{display:block!important;background:#1f242d!important;color:#fff;position:sticky;top:0;z-index:100;padding:0!important;margin:0!important;border:0;font-family:system-ui,-apple-system,sans-serif;line-height:1.5}
@@ -896,6 +893,14 @@ SITE_FOOTER = """<footer class="sbd">
 
 
 @app.after_request
+def keep_static_files(response):
+    # without this the browser re-checks every picture on every page, so they pop in one by one
+    if request.path.startswith("/static/") and response.status_code in (200, 304):
+        response.headers["Cache-Control"] = "public, max-age=604800"
+    return response
+
+
+@app.after_request
 def same_header_footer(response):
     # every page except the admin panel shows the home page header and footer
     if request.path.startswith("/admin") or response.status_code != 200 or response.mimetype != "text/html":
@@ -911,7 +916,7 @@ def same_header_footer(response):
         if first:
             html = html.replace('<div class="slide active"><img ', '<div class="slide active"><img fetchpriority="high" decoding="async" ', 1)
             html = html.replace("</head>", '<link rel="preload" as="image" href="' + first.group(1) + '" fetchpriority="high"></head>', 1)
-    extra = SITE_CSS + SPEED_RULES + "<style>.carousel,.carousel .slide img{background:#e6eaf0}</style>"
+    extra = SITE_CSS + "<style>.carousel,.carousel .slide img{background:#e6eaf0}</style>"
     if not (request.path in ("/", "/categories") or request.path.startswith(("/category/", "/product/"))):
         # form pages (cart, checkout, tracking): narrower content, kept in the middle
         extra += "<style>body > .wrap,body > .container,body > .cart-wrap,body > main{max-width:800px!important}</style>"
