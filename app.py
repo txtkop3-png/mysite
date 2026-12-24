@@ -1026,6 +1026,12 @@ def same_header_footer(response):
     # tracking result: courier line under the payment line
     html = re.sub(r'(<div class="order-meta">Payment:[^<]*</div>)', r'\1\n<div class="order-meta">Delivery: Home Delivery via Steadfast Courier</div>', html)
     # pages load in the background as soon as the mouse is over a link (Chrome / Edge)
+    if request.path == "/":
+        # banner pictures: use slideN.webp when that file has been uploaded, otherwise the .jpg
+        def banner(m):
+            webp = "/static/images/carousel/" + m.group(1) + ".webp"
+            return 'src="' + (webp if os.path.exists(os.path.join(app.static_folder, "images", "carousel", m.group(1) + ".webp")) else m.group(0)[5:-1]) + '"'
+        html = re.sub(r'src="/static/images/carousel/([A-Za-z0-9_-]+)\.(?:jpg|jpeg|png)"', banner, html)
     if request.path == "/" and not request.args.get("q"):
         first = re.search(r'<div class="slide active"><img src="([^"]+)"', html)
         if first:
