@@ -858,12 +858,7 @@ footer.sbd .f-grid{max-width:1192px}
 .track-form{gap:20px!important}
 .track-form input{height:56px;font-size:1.02rem}
 .track-form button{height:56px;font-size:1.05rem;margin-top:10px}
-.track-info{width:100%;max-width:800px;margin:6px auto 40px;padding:0 24px;box-sizing:border-box;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.track-info > div{background:var(--white,#fff);border:1px solid var(--line,#e4e7ec);border-radius:14px;padding:20px}
-.track-info h3{font-size:1rem;margin-bottom:8px}
-.track-info p{font-size:.9rem;color:var(--muted,#667085);line-height:1.6}
-.track-info b{color:var(--ink,#1f242d)}
-@media (max-width:768px){.track-card{padding:28px 18px!important;min-height:0}.track-info{grid-template-columns:1fr;padding:0 12px;margin-bottom:28px}}
+@media (max-width:768px){.track-card{padding:28px 18px!important;min-height:0}}
 html,body{min-height:100%}
 body{min-height:100vh;min-height:100dvh;display:flex!important;flex-direction:column}
 body > .wrap,body > .container,body > .cart-wrap,body > main{flex:1 0 auto}
@@ -924,13 +919,6 @@ def site_stylesheet():
     return resp
 
 
-TRACK_INFO = """<section class="track-info">
-<div><h3>📍 Tracking number</h3><p>It looks like <b>SBD-1001</b>. You get it right after you place your order. Use the same phone number you gave at checkout.</p></div>
-<div><h3>🚚 Order stages</h3><p><b>Received</b> → <b>Processing</b> → <b>Shipped</b> → <b>Delivered</b><br>Home Delivery via Steadfast Courier.</p></div>
-<div><h3>💬 Need help?</h3><p>Call <b>+880 1700-000000</b><br>Email <b>support@shopbd.com</b></p></div>
-</section>"""
-
-
 @app.after_request
 def same_header_footer(response):
     # every page except the admin panel shows the home page header and footer
@@ -949,13 +937,9 @@ def same_header_footer(response):
     html, found = re.subn(r"<header\b.*?</header>", lambda m: SITE_HEADER, html, count=1, flags=re.S)
     if not found:
         html = re.sub(r"<body[^>]*>", lambda m: m.group(0) + SITE_HEADER, html, count=1)
-    if request.path == "/track":
-        html = html.replace("</head>", "<style>body > .wrap{flex:0 0 auto!important}.track-info{flex:1 0 auto}</style></head>", 1)
     html, found = re.subn(r"<footer\b.*?</footer>", lambda m: SITE_FOOTER, html, count=1, flags=re.S)
     if not found:
         html = html.replace("</body>", SITE_FOOTER + "</body>", 1)
-    if request.path == "/track":
-        html = html.replace('<footer class="sbd">', TRACK_INFO + '<footer class="sbd">', 1)
     response.set_data(html)
     return response
 
