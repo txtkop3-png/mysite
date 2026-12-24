@@ -1,3 +1,4 @@
+import gzip
 import hashlib
 import json
 import os
@@ -9,6 +10,22 @@ from markupsafe import Markup
 from werkzeug.security import check_password_hash, generate_password_hash
 from flask import Flask, jsonify, render_template, request, session, redirect, url_for
 app = Flask(__name__)
+
+
+@app.after_request
+def compress_text(response):
+    # page, CSS and sitemap files are sent compressed (about 4x smaller)
+    if (response.direct_passthrough or response.status_code != 200 or "Content-Encoding" in response.headers
+            or "gzip" not in request.headers.get("Accept-Encoding", "")
+            or response.mimetype not in ("text/html", "text/css", "application/xml", "text/plain", "application/json")):
+        return response
+    data = response.get_data()
+    if len(data) < 600:
+        return response
+    response.set_data(gzip.compress(data, compresslevel=6))
+    response.headers["Content-Encoding"] = "gzip"
+    response.headers["Vary"] = "Accept-Encoding"
+    return response
 app.secret_key = os.environ.get("SECRET_KEY", "shoppingbd-secret-key-2026")
 DB = "database.db"
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "admin123")
@@ -1009,6 +1026,12 @@ def same_header_footer(response):
     # tracking result: courier line under the payment line
     html = re.sub(r'(<div class="order-meta">Payment:[^<]*</div>)', r'\1\n<div class="order-meta">Delivery: Home Delivery via Steadfast Courier</div>', html)
     # pages load in the background as soon as the mouse is over a link (Chrome / Edge)
+    if request.path == "/" and not request.args.get("q"):
+        first = re.search(r'<div class="slide active"><img src="([^"]+)"', html)
+        if first:
+            html = html.replace('<div class="slide active"><img ', '<div class="slide active"><img fetchpriority="high" decoding="async" ', 1)
+            html = html.replace('<div class="slide"><img ', '<div class="slide"><img loading="lazy" decoding="async" ')
+            html = html.replace("</head>", '<link rel="preload" as="image" href="' + first.group(1) + '" fetchpriority="high"></head>', 1)
     extra = '<link rel="stylesheet" href="/sbd.css?v=%s">' % SITE_CSS_VERSION
     if not (request.path in ("/", "/categories") or request.path.startswith(("/category/", "/product/"))):
         # form pages (cart, checkout, tracking): narrower content, kept in the middle
