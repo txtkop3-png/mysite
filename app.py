@@ -767,6 +767,75 @@ def lifestyle_name(response):
     return response
 
 
+SITE_URL = os.environ.get("SITE_URL", "https://shoppingbd.tech").rstrip("/")
+GOOGLE_VERIFICATION = os.environ.get("GOOGLE_VERIFICATION", "")   # only needed for the "HTML tag" way of verifying
+CATEGORY_NAMES = {"electronics": "Electronics", "fashion": "Fashion", "home": "Home & Living", "beauty": "Beauty", "lifestyle": "Lifestyle"}
+HOME_DESCRIPTION = ("ShoppingBD is an online store in Bangladesh for electronics, fashion, home & living, beauty and lifestyle "
+                    "products, with Home Delivery via Steadfast Courier and Cash on Delivery.")
+
+
+@app.route("/robots.txt")
+def robots_txt():
+    body = "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /cart\nDisallow: /checkout\nDisallow: /track\nDisallow: /*?q=\n\nSitemap: %s/sitemap.xml\n" % SITE_URL
+    return app.response_class(body, mimetype="text/plain")
+
+
+@app.route("/sitemap.xml")
+def sitemap_xml():
+    urls = [SITE_URL + "/", SITE_URL + "/categories"] + [SITE_URL + "/category/" + c for c in CATEGORY_NAMES]
+    urls += [SITE_URL + "/product/" + slug for slug in product_slugs().values()]
+    rows = "".join("<url><loc>%s</loc></url>" % u for u in urls)
+    xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">%s</urlset>' % rows
+    return app.response_class(xml, mimetype="application/xml")
+
+
+@app.after_request
+def seo_tags(response):
+    if request.path.startswith("/admin"):
+        response.headers["X-Robots-Tag"] = "noindex, nofollow"
+        return response
+    if response.status_code != 200 or response.mimetype != "text/html" or request.endpoint in ("robots_txt", "sitemap_xml"):
+        return response
+    html = response.get_data(as_text=True)
+    tags = []
+    private = request.path in ("/cart", "/checkout", "/track") or bool(request.args.get("q"))
+    if private:
+        tags.append('<meta name="robots" content="noindex, follow">')
+    title = re.search(r"<title>(.*?)</title>", html, re.S)
+    title = title.group(1).strip() if title else "ShoppingBD"
+    desc, image, jsonld = HOME_DESCRIPTION, "", None
+    if request.endpoint == "product_detail" and request.view_args.get("pid"):
+        conn = get_db()
+        p = conn.execute("SELECT * FROM products WHERE id=?", (request.view_args["pid"],)).fetchone()
+        conn.close()
+        if p:
+            desc = ((p["description"] or "").splitlines() or [""])[0].strip()[:155] or ("Buy %s online in Bangladesh from ShoppingBD." % p["name"])
+            icon = p["icon"] or ""
+            webp = re.sub(r"\.(png|jpe?g)$", ".webp", icon)
+            image = SITE_URL + "/static/" + (webp if os.path.exists(os.path.join(app.static_folder, webp)) else icon)
+            jsonld = {"@context": "https://schema.org", "@type": "Product", "name": p["name"], "image": [image], "description": desc,
+                      "sku": str(p["id"]), "category": CATEGORY_NAMES.get(p["category"], "Lifestyle"),
+                      "offers": {"@type": "Offer", "url": SITE_URL + request.path, "priceCurrency": "BDT", "price": str(p["price"]),
+                                 "availability": "https://schema.org/InStock" if (p["stock"] or 0) > 0 else "https://schema.org/OutOfStock"}}
+    elif request.path.startswith("/category/") and request.view_args and request.view_args.get("cat") in CATEGORY_NAMES:
+        name = CATEGORY_NAMES[request.view_args["cat"]]
+        desc = "Shop %s products online in Bangladesh at ShoppingBD. Home Delivery via Steadfast Courier." % name
+    if not re.search(r'<meta name="description"', html):
+        tags.append('<meta name="description" content="%s">' % Markup.escape(desc))
+    if not private:
+        tags.append('<link rel="canonical" href="%s">' % Markup.escape(SITE_URL + request.path))
+    tags.append('<meta property="og:site_name" content="ShoppingBD"><meta property="og:type" content="%s"><meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:url" content="%s">'
+                % ("product" if jsonld else "website", Markup.escape(title), Markup.escape(desc), Markup.escape(SITE_URL + request.path)))
+    if image:
+        tags.append('<meta property="og:image" content="%s"><meta name="twitter:card" content="summary_large_image">' % Markup.escape(image))
+    if GOOGLE_VERIFICATION:
+        tags.append('<meta name="google-site-verification" content="%s">' % Markup.escape(GOOGLE_VERIFICATION))
+    if jsonld:
+        tags.append('<script type="application/ld+json">%s</script>' % json.dumps(jsonld, ensure_ascii=False).replace("</", "<\\/"))
+    response.set_data(html.replace("</head>", "".join(tags) + "</head>", 1))
+    return response
+
+
 @app.route("/admin/logout")
 def admin_logout():
     session.pop("admin", None)
