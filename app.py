@@ -921,6 +921,17 @@ footer.sbd .f-col a,footer.sbd .f-col p{font-size:.88rem;display:block;margin-bo
 footer.sbd .f-bottom{text-align:center;margin-top:22px;padding-top:12px;border-top:1px solid rgba(255,255,255,.14);font-size:.82rem;color:rgba(255,255,255,.65)}
 body > .wrap,body > .container,body > .cart-wrap,body > main{box-sizing:border-box!important;width:100%!important;max-width:1240px!important;margin-left:auto!important;margin-right:auto!important;padding-left:24px!important;padding-right:24px!important}
 footer.sbd .f-grid{max-width:1192px}
+button,[role="button"]{min-height:24px;min-width:24px}
+header.sbd nav.menu{gap:8px}
+header.sbd nav.menu a{padding:6px 8px;display:inline-block}
+footer.sbd .f-col a{display:block;padding:5px 0;margin-bottom:4px}
+.crumbs a{display:inline-block;padding:4px 2px}
+.mini-qty button{width:32px!important;height:32px!important}
+.mini-remove{min-height:32px}
+.carousel .dots{gap:2px!important}
+.carousel .dot{width:24px!important;height:24px!important;background:transparent!important;transform:none!important;position:relative}
+.carousel .dot::before{content:"";position:absolute;inset:7px;border-radius:50%;background:rgba(255,255,255,.45);transition:transform .2s,background .2s}
+.carousel .dot.active::before{background:#fff;transform:scale(1.3)}
 .track-card{padding:48px 40px!important;min-height:520px;display:flex;flex-direction:column;justify-content:center;border-radius:16px!important;box-shadow:0 8px 28px rgba(16,24,40,.07)}
 .track-card h1{font-size:2rem;margin-bottom:12px}
 .track-card p.sub{font-size:.98rem!important;margin-bottom:36px!important}
@@ -1006,6 +1017,8 @@ def same_header_footer(response):
     html, found = re.subn(r"<header\b.*?</header>", lambda m: SITE_HEADER, html, count=1, flags=re.S)
     if not found:
         html = re.sub(r"<body[^>]*>", lambda m: m.group(0) + SITE_HEADER, html, count=1)
+    if 'role="main"' not in html and "<main" not in html:
+        html = re.sub(r'<div class="(wrap|container|cart-wrap)"', lambda m: '<div role="main" class="' + m.group(1) + '"', html, count=1)
     html, found = re.subn(r"<footer\b.*?</footer>", lambda m: SITE_FOOTER, html, count=1, flags=re.S)
     if not found:
         html = html.replace("</body>", SITE_FOOTER + "</body>", 1)
