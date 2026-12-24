@@ -852,18 +852,18 @@ footer.sbd .f-col a,footer.sbd .f-col p{font-size:.88rem;display:block;margin-bo
 footer.sbd .f-bottom{text-align:center;margin-top:22px;padding-top:12px;border-top:1px solid rgba(255,255,255,.14);font-size:.82rem;color:rgba(255,255,255,.65)}
 body > .wrap,body > .container,body > .cart-wrap,body > main{box-sizing:border-box!important;width:100%!important;max-width:1240px!important;margin-left:auto!important;margin-right:auto!important;padding-left:24px!important;padding-right:24px!important}
 footer.sbd .f-grid{max-width:1192px}
-.track-card{padding:36px!important;border-radius:16px!important;box-shadow:0 8px 28px rgba(16,24,40,.07)}
-.track-card h1{font-size:1.85rem;margin-bottom:8px}
-.track-card p.sub{font-size:.98rem!important;margin-bottom:26px!important}
-.track-form{gap:14px!important}
-.track-form input{height:50px;font-size:1rem}
-.track-form button{height:50px;font-size:1.02rem;margin-top:6px}
+.track-card{padding:48px 40px!important;min-height:520px;display:flex;flex-direction:column;justify-content:center;border-radius:16px!important;box-shadow:0 8px 28px rgba(16,24,40,.07)}
+.track-card h1{font-size:2rem;margin-bottom:12px}
+.track-card p.sub{font-size:.98rem!important;margin-bottom:36px!important}
+.track-form{gap:20px!important}
+.track-form input{height:56px;font-size:1.02rem}
+.track-form button{height:56px;font-size:1.05rem;margin-top:10px}
 .track-info{width:100%;max-width:800px;margin:6px auto 40px;padding:0 24px;box-sizing:border-box;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .track-info > div{background:var(--white,#fff);border:1px solid var(--line,#e4e7ec);border-radius:14px;padding:20px}
 .track-info h3{font-size:1rem;margin-bottom:8px}
 .track-info p{font-size:.9rem;color:var(--muted,#667085);line-height:1.6}
 .track-info b{color:var(--ink,#1f242d)}
-@media (max-width:768px){.track-card{padding:20px!important}.track-info{grid-template-columns:1fr;padding:0 12px;margin-bottom:28px}}
+@media (max-width:768px){.track-card{padding:28px 18px!important;min-height:0}.track-info{grid-template-columns:1fr;padding:0 12px;margin-bottom:28px}}
 html,body{min-height:100%}
 body{min-height:100vh;min-height:100dvh;display:flex!important;flex-direction:column}
 body > .wrap,body > .container,body > .cart-wrap,body > main{flex:1 0 auto}
