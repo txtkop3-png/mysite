@@ -1026,6 +1026,12 @@ def same_header_footer(response):
     # tracking result: courier line under the payment line
     html = re.sub(r'(<div class="order-meta">Payment:[^<]*</div>)', r'\1\n<div class="order-meta">Delivery: Home Delivery via Steadfast Courier</div>', html)
     # pages load in the background as soon as the mouse is over a link (Chrome / Edge)
+    if request.path == "/" and 'class="thumb"' in html:
+        seen = [0]
+        def first_cards(m):
+            seen[0] += 1
+            return m.group(0).replace('loading="lazy"', 'loading="eager"') if seen[0] <= 2 else m.group(0)
+        html = re.sub(r'<div class="thumb">\s*<img[^>]*>', first_cards, html)
     if request.path == "/":
         # banner pictures: use slideN.webp when that file has been uploaded, otherwise the .jpg
         def banner(m):
@@ -1042,6 +1048,9 @@ def same_header_footer(response):
     if not (request.path in ("/", "/categories") or request.path.startswith(("/category/", "/product/"))):
         # form pages (cart, checkout, tracking): narrower content, kept in the middle
         extra += "<style>body > .wrap,body > .container,body > .cart-wrap,body > main{max-width:800px!important}</style>"
+    css_link = re.search(r'<link rel="stylesheet" href="/sbd\.css[^>]*>', extra).group(0)
+    extra = extra.replace(css_link, "")
+    html = re.sub(r"<head[^>]*>", lambda m: m.group(0) + css_link, html, count=1)
     html = html.replace("</head>", extra + "</head>", 1)
     html, found = re.subn(r"<header\b.*?</header>", lambda m: SITE_HEADER, html, count=1, flags=re.S)
     if not found:
